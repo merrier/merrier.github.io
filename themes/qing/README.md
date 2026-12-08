@@ -329,7 +329,7 @@ theme_config:
 
 前置条件：
 
-1. 按安装步骤配置博客依赖和根目录 `gulpfile.js`，提交 `package-lock.json`；`themes/qing` 需随仓库提交或通过 Git 子模块检出。
+1. 按安装步骤配置博客依赖和根目录 `gulpfile.js`，提交 `package-lock.json`；`themes/qing` 默认随仓库提交。若采用子模块安装，需有完整有效的 `.gitmodules`，并在 checkout 步骤显式配置 `with: { submodules: recursive }`；不要对含失效子模块记录的仓库启用递归检出。
 2. 在博客仓库 Secrets 配置 `GH_TOKEN`（具有目标仓库写入权限）。可选 `GH_REF` 为 `github.com/用户名/仓库名.git`；未配置时使用当前仓库。
 3. GitHub Pages 指向发布分支的根目录。该分支仅存放生成产物，部署沿用覆盖发布分支的方式；源码保留在源码分支，可重跑旧提交的工作流回退。
 
