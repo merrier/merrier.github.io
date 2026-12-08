@@ -1,3 +1,6 @@
+{% macro tag_link(tag) %}
+    <a href="{{ url_for(tag.path) }}" title="{{ tag.name }}：{{ tag.length }} 篇文章"><span>{{ tag.name }}</span> <span class="tag-count">{{ tag.length }}</span></a>
+{% endmacro %}
 {% if site.tags.length %}
   <div class="widget">
     <h3 class="title">{{ __('tagcloud') }}</h3>
@@ -18,7 +21,21 @@
                 </div>
             </div>
         {% else %}
-            {{ tagcloud() | safe }}
+            {% set tags = site.tags.sort('length', -1).toArray() %}
+            {% set limit = theme.tagcloud.limit or 12 %}
+            <div class="tag-cloud-visible">
+                {% for tag in tags.slice(0, limit) %}
+                    {{ tag_link(tag) }}
+                {% endfor %}
+            </div>
+            {% if tags.length > limit %}
+                <details class="tag-cloud-more">
+                    <summary><span class="tags-expand">展开其余 {{ tags.length - limit }} 个标签</span><span class="tags-collapse">收起标签</span></summary>
+                    {% for tag in tags.slice(limit) %}
+                        {{ tag_link(tag) }}
+                    {% endfor %}
+                </details>
+            {% endif %}
         {% endif %}
     </div>
   </div>

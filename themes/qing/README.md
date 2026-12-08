@@ -1,8 +1,8 @@
 # Hexo Theme Qing (青)
 
-> 一款以“中国风组件”为核心的 Hexo 主题：山水为幕，宣纸为底，竹简为轴，太极作动效。
+> 一款以宋版书／文人书斋为视觉方向的 Hexo 主题：纸白、墨字、细线与朱印。
 
-**Qing (青)** 是一款为 Hexo 打造的响应式博客主题。它不是简单地给页面换一套古风配色，而是把中国传统视觉元素拆成可复用的博客组件：水墨头图、卷轴轮播、竹林归档、十二地支日期印章、国风日历、灯笼标签云、太极 Loading 与毛笔搜索。主题整体保留现代博客的阅读效率，同时给内容页、列表页和侧边栏都放入统一的东方审美线索。
+**Qing (青)** 将阅读放在首位，以衬线排版、宽松行距和克制的中国风细节呈现技术文章与生活随笔。保留可配置导航、首页推荐图片、分类、归档、搜索和日历，支持浅色、深色及跟随系统。
 
 ## 组件预览
 
@@ -10,25 +10,20 @@
 
 ![Qing 首页组件](source/img/readme-components.png)
 
-![Qing 竹林归档](source/img/readme-archive.png)
+![Qing 竹节归档](source/img/readme-archive.png)
 
-## 核心国风组件
+## 主题特性
 
-- **山水首屏 Header**：首页顶部支持随机山水、花鸟、自然意象背景，也支持自定义图片或纯色背景；头像与宣传语叠在遮罩之上，保持可读性。
-- **卷轴式推荐位**：首页 Carousel 被包装成横向卷轴，左右卷轴边、宣纸底和轻微投影让推荐内容更像一幅展开的画卷。
-- **竹简文章元信息**：日期、分类、标签等信息使用宣纸色、朱砂红和竹简式排布；日期旁的十二地支印章会根据文章年份动态生成。
-- **竹林时间轴归档**：归档页使用竹节主轴承载年份与文章节点，比传统列表更有“年轮”和“生长”的视觉感。
-- **中国风日历 Widget**：侧边栏可接入 `hexo-he-calendar`，展示公历、农历、节气、黄历宜忌，并与主题配色协调。
-- **灯笼 3D 标签云**：标签云使用 `TagCanvas` 呈现立体旋转效果，并以红金配色、竖排文字和上下灯笼结构强化节庆感。
-- **Zhui 太极 Loading**：全局加载、图片懒加载均使用太极图形动效，避免普通 spinner 破坏主题气质。
-- **毛笔搜索框**：本地搜索输入框吸收 Zhui 组件库的毛笔书写风格，让搜索也成为主题体验的一部分。
-
-## 体验与工程特性
-
-- **深浅色模式**：支持浅色、深色和跟随系统三种模式，状态保存于 `localStorage`。
-- **中文阅读排版**：全局采用 `Noto Serif SC`、`Songti SC` 等衬线字体，文章图注自动从图片 `alt` 中生成。
-- **响应式布局**：桌面端保留内容区与组件侧栏，移动端收敛为单栏，核心组件仍可读可用。
-- **Nunjucks + Less + Gulp 4**：模板结构清晰，样式模块化，支持 Less 编译、资源压缩与部署前处理。
+- **书页式页头**：突出站名与宣传语，默认不使用背景图片；仍支持随机图片、自定义图片或纯色。导航文字由配置决定，支持中英文混用。
+- **首页作品展示**：推荐图片位于文章列表上方；`carousel.title` 可自定义，留空只隐藏标题，`carousel.img` 留空则不展示整个区域。
+- **文章列表**：文字为主、缩略图为辅，图片使用浏览器原生懒加载，保留分类与标签入口。
+- **十二地支印章**：文章日期和归档年份使用同款朱红小印章，按公历年份对应地支。
+- **竹节时间轴**：保留竹节意象，以细线呈现年份与文章节点。
+- **阅读与目录**：长文使用宽松行距；有目录时桌面侧栏吸附，手机端可展开，无目录时居中单栏。
+- **标签数量与折叠**：平面标签云显示文章数，按数量降序排列；默认展示 12 个，其余可展开、收起。原有 3D 标签云仍可通过配置开启。
+- **中国风日历**：可选 `hexo-he-calendar` 周视图，配色与主题同步。
+- **真实深色配色**：使用墨色背景、暖灰文字与朱砂强调，不反转图片颜色。
+- **Nunjucks + Less + Gulp 4**：保留 Hexo 静态构建与 GitHub Pages 部署方式。
 
 ## 🚀 安装与使用
 
@@ -38,7 +33,7 @@
 
 ```bash
 cd your-hexo-site
-git clone https://github.com/your-username/hexo-theme-qing.git themes/qing
+git clone https://github.com/merrier/hexo-theme-qing.git themes/qing
 ```
 
 ### 2. 启用主题
@@ -51,22 +46,32 @@ theme: qing
 
 ### 3. 安装依赖与构建
 
-由于本主题使用了 Gulp 4 进行 Less 编译与资源压缩，你需要进入主题目录安装依赖并执行一次构建：
+主题的 Gulp 路径以 **Hexo 博客根目录**为基准。先在博客根目录安装所需依赖：
 
 ```bash
-cd themes/qing
-npm install
-npx gulp default
+npm install hexo-renderer-nunjucks hexo-renderer-less
+npm install --save-dev gulp gulp-less gulp-rename gulp-clean-css gulp-autoprefixer gulp-uglify gulp-jshint jshint jshint-stylish gulp-plumber gulp-htmlclean gulp-htmlmin gulp-rev-append
 ```
 
-### 4. 启动本地服务
+在博客根目录的 `gulpfile.js` 中引入主题任务（已有任务时按需合并）：
 
-回到 Hexo 根目录，启动服务即可预览效果：
+```js
+require('./themes/qing/gulpfile');
+```
+
+### 4. 构建与本地预览
+
+在博客根目录执行：
 
 ```bash
-cd ../../
-hexo server
+npx gulp less-task
+npx hexo generate
+npx hexo server
 ```
+
+修改 Less 后重新执行 `npx gulp less-task`，更新主题自带的 `source/css/style.css`。发布前可执行 `npx gulp` 压缩生成后的 `public` 资源；上述命令不会自动部署。
+
+搜索需要博客安装 `hexo-generator-json-content` 并生成 `content.json`；日历需要安装 `hexo-he-calendar`。可通过 `widgets` 配置选择是否展示对应模块。
 
 ## 📋 全部配置预览 (`_config.yml`)
 
@@ -95,8 +100,9 @@ appleIcon: /images/hexo_others_10.png
 ## Feed (RSS 订阅)
 rss: /atom.xml
 
-## Carousel (右侧边栏幻灯片/推荐图片)
+## Carousel (首页文章列表上方的作品/推荐图片)
 carousel:
+  title: '' # 标题可选；留空隐藏标题，图片仍展示
   img: '/images/hexo_others_3.png'
   url: '//github.com/merrier/mobile-games'
 
@@ -104,13 +110,13 @@ carousel:
 # 侧边栏小工具 (Widgets) 设置
 # ==========================================
 widgets:
-  - search        # Zhui 风格全站搜索
+  - search        # 全站搜索
+  - category      # 分类列表
+  - social        # 社交链接
   - he-calendar   # 中国风日历 (依赖 hexo-he-calendar 插件)
   - notification  # 网站公告
-  - social        # 社交链接
-  - category      # 分类列表
   - archive       # 归档列表
-  - tagcloud      # 3D 标签云
+  - tagcloud      # 标签文章数与折叠
   - friends       # 友情链接
 
 ## 搜索功能开关
@@ -130,7 +136,7 @@ he_calendar:
   width: '100%'
   height: '130px'
   view: 'week'
-  defaultTheme: 'red'
+  defaultTheme: 'ink'
   hideHeader: true
   border_radius: '2px'
 
@@ -164,9 +170,10 @@ arch_config:
    show_count: true
    order: -1
 
-# 3D 标签云设置
+# 标签云设置
 tagcloud:
-  tag3d: true
+  tag3d: false
+  limit: 12 # 平面标签云默认显示数量，其余可展开
   textColour: '#444'
   outlineMethod: 'block'
   outlineColour: '#FFDAB9'
@@ -189,11 +196,12 @@ links:
 branding: 总有人间一两风，填我十万八千梦
 
 ## 设置首页头部背景 (国风主题特色配置)
-## header_bg 支持三种模式:
-##   - 'random': 随机中国风山水图片 (默认)
+## header_bg 支持以下模式:
+##   - false: 书页式纯底色（默认）
+##   - 'random': 随机自然摄影图片
 ##   - 纯色/半透明代码: 例如 '#4a4a4a', 'rgb(74, 74, 74)', 或 'rgba(0, 0, 0, 0.5)'
 ##   - 图片路径: 例如 '/images/custom_bg.jpg' 或 'http://example.com/bg.png'
-header_bg: 'random'
+header_bg: false
 
 ## 首页列表底部面板
 homePanel: true

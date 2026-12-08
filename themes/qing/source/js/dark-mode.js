@@ -51,6 +51,16 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    function styleCalendar(iframe) {
+        var doc = iframe.contentDocument;
+        if (!doc || doc.getElementById('qing-calendar-style')) return;
+        var link = doc.createElement('link');
+        link.id = 'qing-calendar-style';
+        link.rel = 'stylesheet';
+        link.href = iframe.getAttribute('data-style');
+        doc.head.appendChild(link);
+    }
+
     function initTheme() {
         var savedMode = localStorage.getItem('qing_theme_mode') || 'auto';
         applyTheme(savedMode);
@@ -58,7 +68,9 @@ document.addEventListener('DOMContentLoaded', function() {
         // Ensure iframe gets the theme after it finishes loading
         var iframes = document.querySelectorAll('.he-cal-iframe');
         iframes.forEach(function(iframe) {
+            styleCalendar(iframe);
             iframe.addEventListener('load', function() {
+                styleCalendar(iframe);
                 var currentMode = localStorage.getItem('qing_theme_mode') || 'auto';
                 var isDark = currentMode === 'dark' || (currentMode === 'auto' && mediaQuery.matches);
                 if (iframe.contentWindow) {

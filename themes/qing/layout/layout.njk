@@ -1,22 +1,18 @@
 {{ partial('_partial/head') | safe }}
 {{ partial('_partial/_head-sections/IE', null, {cache: (not config.relative_link)}) | safe }}
-<body>
-    <!-- Zhui Global Loading Animation for Page Load -->
-    <div id="zhui-global-loading" class="zhui-loading-global" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; background-color: rgba(255, 255, 255, 0.7); display: block;">
-        <div class="zhui-loading"></div>
-    </div>
-
+{% set has_toc = is_post() and theme.toc and toc(page.content) %}
+<body class="{% if is_post() %}reading-page{% endif %}">
     {{ partial('_partial/header') | safe }}
     {{ partial('_partial/nav') | safe }}
     <section class="content-wrap">
         <div class="container">
-            <div class="row">
+            <div class="row page-layout{% if is_post() and not has_toc %} without-toc{% endif %}">
                 <main class="col-md-8 main-content {% if is_post() %}m-post{% endif %}">
                     {{ body | safe }}
                 </main>
-                {% if theme.toc and is_post() %}
+                {% if has_toc %}
                     {{ partial('_partial/toc', null, {cache:false}) | safe }}
-                {% else %}
+                {% elif not is_post() %}
                     {{ partial('_partial/sidebar', null, {cache: (not config.relative_link)}) | safe }}
                 {% endif %}
             </div>

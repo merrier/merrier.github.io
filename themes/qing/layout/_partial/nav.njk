@@ -2,11 +2,11 @@
     <div class="container">
         <div class="row">
             <div class="col-sm-12">
-                <div class="navbar-header"><span class="nav-toggle-button collapsed pull-right" data-toggle="collapse" data-target="#main-menu" id="mnav">
+                <div class="navbar-header"><button type="button" class="nav-toggle-button collapsed pull-right" aria-controls="main-menu" aria-expanded="false" aria-label="菜单" id="mnav">
                     <span class="sr-only"></span>
                         <i class="fa fa-bars"></i>
-                    </span>
-                    <a class="navbar-brand" href="{{ config.url }}">{{ config.title }}</a>
+                    </button>
+                    <a class="navbar-brand" href="{{ url_for('/') }}">{{ config.title }}</a>
                 </div>
                 <div class="collapse navbar-collapse" id="main-menu">
                     <ul class="menu">

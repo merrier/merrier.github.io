@@ -1,0 +1,10 @@
+{% if theme.carousel.img %}
+<div class="widget works-widget">
+    {% if theme.carousel.title %}
+    <h3 class="title">{{ theme.carousel.title }}</h3>
+    {% endif %}
+    <a href="{{ theme.carousel.url }}" target="_blank" rel="noopener noreferrer">
+        <img src="{{ url_for(theme.carousel.img) }}" alt="{{ theme.carousel.title or '作品展示' }}" loading="lazy">
+    </a>
+</div>
+{% endif %}

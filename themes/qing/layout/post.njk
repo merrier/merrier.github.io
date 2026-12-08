@@ -22,6 +22,12 @@
         {% endif %}
     </div>
     {{ partial('_partial/gallery', {post:page}) | safe }}
+    {% if theme.toc and toc(page.content) %}
+    <details class="mobile-toc">
+        <summary>{{ __('toc') }}</summary>
+        {{ toc(page.content, {list_number: false}) | safe }}
+    </details>
+    {% endif %}
     <div class="post-body post-content">
         {{ page.content | safe }}
     </div>

@@ -35,6 +35,7 @@ rss: /atom.xml
 
 ## Carousel
 carousel:
+  title: "" # 留空则不展示标题
   img: "/images/hexo_others_3.png"
   url: "//github.com/merrier/mobile-games"
 
@@ -43,10 +44,10 @@ carousel:
 ## widgets
 widgets:
   - search
+  - category
+  - social
   - he-calendar
   - notification
-  - social
-  - category
   - archive
   - tagcloud
   - friends
@@ -68,7 +69,7 @@ he_calendar:
   width: "100%"
   height: "130px"
   view: "week"
-  defaultTheme: "red"
+  defaultTheme: "ink"
   hideHeader: true
   border_radius: "2px"
 
@@ -113,7 +114,8 @@ arch_config:
 # tagcloud
 # https://github.com/mowglin/hexo-tag-cloud
 tagcloud:
-  tag3d: true
+  tag3d: false
+  limit: 12 # 平面标签云默认显示数量，其余可展开
   textColour: "#444"
   outlineMethod: "block"
   outlineColour: "#FFDAB9"
@@ -138,7 +140,7 @@ branding: 总有人间一两风，填我十万八千梦
 ##   - 'random': 随机中国风山水图片 (默认)
 ##   - 纯色/半透明代码: 例如 '#4a4a4a', 'rgb(74, 74, 74)', 或 'rgba(0, 0, 0, 0.5)'
 ##   - 图片路径: 例如 '/images/custom_bg.jpg' 或 'http://example.com/bg.png'
-header_bg: "random"
+header_bg: false # 宋版书页头；仍支持 random、颜色或图片路径
 
 ## 首页列表底部面板
 homePanel: true

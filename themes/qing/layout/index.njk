@@ -1,30 +1,21 @@
-{% if theme.carousel.img %}
-    <div class="carousel">
-        <a href="{{ theme.carousel.url }}" target="_blank">
-            <img src="{{ url_for(theme.carousel.img) | safe }}" alt="">
-        </a>
-    </div>
-{% endif %}
+{{ partial('_widget/works') | safe }}
 
 {% if page.posts and page.posts.length %}
 {% for post in page.posts.toArray() %}
 {% set _photoUrl = getPostImage(post) %}
-<article class="post">
+<article class="post post-preview">
     {% if _photoUrl %}
         <div class="post-media">
-            <a href="{{ url_for(post.path) | safe }}" class="zhui-loading-container zhui-loading-container-fill" style="display: block; height: auto;">
-                <div class="zhui-loading-wrapper img-ajax-loading">
-                    <div class="zhui-loading"></div>
-                </div>
-                <img class="img-ajax" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="{{ url_for(_photoUrl) | safe }}" alt="{{ post.title | safe }}" style="position: relative; z-index: 1;">
-            </a>
+<a href="{{ url_for(post.path) }}" tabindex="-1" aria-hidden="true">
+                    <img src="{{ url_for(_photoUrl) }}" alt="" loading="lazy" width="220" height="160">
+                </a>
         </div>
     {% endif %}
     <div class="post-content">
         <div class="post-head home-post-head">
-            <h1 class="post-title">
+            <h2 class="post-title">
                 <a href="{{ url_for(post.path) | safe }}">{{ post.title | safe }}</a>
-            </h1>
+            </h2>
             <div class="post-meta">
                 <time class="post-date zhui-date-wrapper" datetime="" title="">
                     {% set year = date(post.date, 'YYYY') | int %}

@@ -5,13 +5,13 @@
         {% set he_width = theme.he_calendar.width or '100%' %}
         {% set he_height = theme.he_calendar.height or '130px' %}
         {% set he_view = theme.he_calendar.view or 'week' %}
-        {% set he_theme = theme.he_calendar.defaultTheme or 'red' %}
+        {% set he_theme = theme.he_calendar.defaultTheme or 'ink' %}
         {% set he_hideHeader = theme.he_calendar.hideHeader %}
         {% if he_hideHeader == undefined %}{% set he_hideHeader = true %}{% endif %}
         {% set he_radius = theme.he_calendar.border_radius or '2px' %}
         
-        <div class="he-calendar-wrapper" style="width: {{ he_width }}; height: {{ he_height }}; overflow: hidden; border-radius: {{ he_radius }}; margin: 0 auto; min-width: 280px; position: relative;">
-            <iframe class="he-cal-iframe" src="{{ url_for(he_route + 'index.html?view=' + he_view + '&defaultTheme=' + he_theme + '&hideHeader=' + he_hideHeader) }}" style="width: 100%; height: 100%; border: none; border-radius: {{ he_radius }}; background: transparent; display: block;" frameborder="0" scrolling="no"></iframe>
+        <div class="he-calendar-wrapper" style="width: {{ he_width }}; height: {{ he_height }}; overflow: hidden; border-radius: {{ he_radius }}; margin: 0 auto; position: relative;">
+            <iframe title="日历" class="he-cal-iframe" data-style="{{ url_for('css/calendar.css') }}" src="{{ url_for(he_route + 'index.html?view=' + he_view + '&defaultTheme=' + he_theme + '&hideHeader=' + he_hideHeader) }}" style="width: 100%; height: 100%; border: none; border-radius: {{ he_radius }}; background: transparent; display: block;" frameborder="0" scrolling="no"></iframe>
         </div>
     </div>
 </div>

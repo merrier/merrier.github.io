@@ -1,27 +1,32 @@
-/* _variable.less */
-
-@theme_color: #c0392b; /* 朱砂红 */
-@white_color: #fbfbf9; /* 组件宣纸白 */
-@warn_color: #d35400;
-
-@black_color: #2b2824; /* 墨黑 */
-@black3_color: @black_color;
-@black6_color: @black_color + #222;
-@black9_color: @black_color + #444;
-
-@grey_color: #4a453d;
-@grey3_color: @grey_color;
-@grey5_color: @grey_color + #111;
-@grey8_color: @grey_color + #333;
-
-@sepia_color: #8a8373; /* 暖灰色 */
-@greyish_color: #f5f2eb; /* 页面底色 */
-@border_color: #dcd6cb; /* 边框底色 */
-@reward_color: #c0392b;
-
+/* Shared ink and paper palette; dark mode changes tokens, never image pixels. */
+:root {
+  color-scheme: light;
+  --paper: #f5f2e9;
+  --surface: #fcfaf4;
+  --ink: #302f2a;
+  --muted: #6e6a5e;
+  --line: #d5cdbd;
+  --accent: #963f32;
+  --bamboo: #68745a;
+  --wash: #ece7db;
+}
+@theme_color: var(--accent);
+@white_color: var(--surface);
+@warn_color: var(--accent);
+@black_color: var(--ink);
+@black3_color: var(--ink);
+@black6_color: var(--muted);
+@black9_color: var(--muted);
+@grey_color: var(--ink);
+@grey3_color: var(--ink);
+@grey5_color: var(--ink);
+@grey8_color: var(--muted);
+@sepia_color: var(--muted);
+@greyish_color: var(--paper);
+@border_color: var(--line);
+@reward_color: var(--accent);
 @font_family_1: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-@font_family_2: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+@font_family_2: @font_family_1;
 @font_family_3: Menlo, Monaco, Consolas, "Courier New", monospace;
-@font_family_4: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-@font_family_5: "STXingkai","KaiTi","Noto Serif SC", "Songti SC", serif;
-
+@font_family_4: @font_family_1;
+@font_family_5: @font_family_1;
