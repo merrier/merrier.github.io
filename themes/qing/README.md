@@ -46,7 +46,7 @@ theme: qing
 
 ### 3. 安装依赖与构建
 
-请使用 Node.js 22.13 或更新的 Node.js 22／24 版本。主题的 Gulp 路径以 **Hexo 博客根目录**为基准。先在博客根目录安装所需依赖：
+请使用 Node.js 22.13 或更新的 Node.js 22／24 版本；本仓库锁文件和工作流统一使用 npm 11.12.1。主题的 Gulp 路径以 **Hexo 博客根目录**为基准。先在博客根目录安装所需依赖：
 
 ```bash
 npm install hexo-renderer-nunjucks hexo-renderer-less cheerio@1.0.0 hexo-pagination@4.0.0
