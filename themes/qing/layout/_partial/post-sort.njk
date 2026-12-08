@@ -1,0 +1,11 @@
+{% if theme.post_sort %}
+{% set base = config.index_generator.path or '' %}
+{% set base = base + '/' if base and not base.endsWith('/') else base %}
+{% set mode = page.qing_sort or 'default' %}
+<nav class="post-sort" aria-label="{{ __('post_sort') }}">
+    <span>{{ __('post_sort') }}</span>
+    <a href="{{ url_for(base or '/') }}"{% if mode == 'default' %} aria-current="page"{% endif %}>{{ __('sort_newest') if config.index_generator.order_by == '-date' else __('sort_default') }}</a>
+    <a href="{{ url_for(base + 'sort/oldest/') }}"{% if mode == 'oldest' %} aria-current="page"{% endif %}>{{ __('sort_oldest') }}</a>
+    <a href="{{ url_for(base + 'sort/random/') }}"{% if mode == 'random' %} aria-current="page"{% endif %}>{{ __('sort_random') }}</a>
+</nav>
+{% endif %}

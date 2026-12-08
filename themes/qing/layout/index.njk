@@ -1,7 +1,10 @@
 {{ partial('_widget/works') | safe }}
 
+{{ partial('_partial/post-sort') | safe }}
+
 {% if page.posts and page.posts.length %}
-{% for post in page.posts.toArray() %}
+{% set posts = page.posts.toArray() if page.posts.toArray else page.posts %}
+{% for post in posts %}
 {% set _photoUrl = getPostImage(post) %}
 <article class="post post-preview">
     {% if _photoUrl %}

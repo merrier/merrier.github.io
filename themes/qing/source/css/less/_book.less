@@ -179,3 +179,11 @@ input { caret-color: var(--accent); }
     &[open] .tags-expand { display: none; }
     &[open] .tags-collapse { display: inline; }
 }
+
+.external-link-icon { margin-left: .2em; font-size: .75em; color: var(--muted); white-space: nowrap; }
+.post-sort {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 28px;
+    font-size: 14px; color: var(--muted);
+    a { padding: 6px 0; color: var(--muted); }
+    a[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
+}

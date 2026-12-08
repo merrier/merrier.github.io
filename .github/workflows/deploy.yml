@@ -1,119 +1,90 @@
-name: Hexo Deploy 1
+name: Qing build and deploy
 
-# 只监听 dev 分支的改动
 on:
   push:
-    branches:
-      - dev
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qing-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PUBLISH_BRANCH: master
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-
     steps:
-      # 检出代码
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
-          ref: dev # 根据实际触发的分支修改，如果是别的分支就替换dev
-
-      # 设置Node.js环境，这里以16.x为例，你可以按需修改版本
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+          submodules: recursive
+      - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-
-      - name: Install Dependencies
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check theme scripts and behavior
         run: |
-          npm install -g gulp
-          npm install -g hexo-cli
-          npm install
-
-      # 获取当前时间
-      - name: Get current time
-        id: get_time
-        run: echo "::set-output name=time::$(date +'%Y-%m-%d %H:%M:%S')"
-
-      # 执行hexo生成命令和 gulp 压缩
-      - name: Generate Hexo site
+          for file in themes/qing/scripts/*.js themes/qing/tools/*.cjs; do
+            node --check "$file"
+          done
+          node --test themes/qing/test/features.cjs
+      - name: Build and compress
         run: |
-          hexo clean & hexo g
-          gulp
-      
-      - name: Print directory tree
+          npx gulp less-task
+          npx hexo clean
+          npx hexo generate
+          npx gulp
+      - name: Write deployment information
+        if: github.event_name != 'pull_request'
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message || 'Manual deployment' }}
         run: |
-          find . -maxdepth 1 -type d -not -name '.' -not -name '..' -exec basename {} \;
-      - name: Test Secret GH_TOKEN Variable
+          node <<'JS'
+          const fs = require('node:fs');
+          const e = process.env;
+          const rows = [
+            ['构建时间', new Date().toISOString()],
+            ['部署环境', `${e.RUNNER_OS} / Node ${process.version}`],
+            ['部署类型', e.GITHUB_EVENT_NAME],
+            ['仓库地址', e.GITHUB_REPOSITORY],
+            ['提交版本', e.GITHUB_SHA],
+            ['提交信息', e.HEAD_MESSAGE],
+            ['Job ID', e.GITHUB_RUN_ID],
+            ['Job NUM', e.GITHUB_RUN_NUMBER]
+          ];
+          fs.writeFileSync('public/README.md', '# Merrier说\n使用 Hexo 搭建，利用 GitHub Actions 自动部署\n\n## 自动部署集成日志\n\n项目 | 值\n---|---\n' + rows.map(([key, value]) => `${key} | ${String(value).replace(/[|\r\n]/g, ' ')}`).join('\n') + '\n');
+          JS
+      - name: Publish to GitHub Pages branch
+        if: github.event_name != 'pull_request'
+        working-directory: public
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_REF: ${{ secrets.GH_REF }}
         run: |
-          echo "Secret variable exists and can be accessed"
-          if [ -n "${{ secrets.GH_TOKEN }}" ]; then
-            echo "GH_TOKEN variable is not empty"
-          else
-            echo "GH_TOKEN variable is empty or not set correctly"
-          fi
-      - name: Test Secret GH_REF Variable
-        run: |
-          echo "Secret variable exists and can be accessed"
-          if [ -n "${{ secrets.GH_REF }}" ]; then
-            echo "GH_REF variable is not empty"
-          else
-            echo "GH_REF variable is empty or not set correctly"
-          fi
-
-      - name: Test Secret GH_TOKEN Variable
-        run: |
-          echo "Secret variable exists and can be accessed"
-          if [ -n "${{ secrets.GH_REF }}" ]; then
-            echo "GH_REF variable is not empty"
-          else
-            echo "GH_REF variable is empty or not set correctly"
-          fi
-
-      # 构建并写入README.md内容
-      - name: Update README.md
-        working-directory: ./public
-        run: |
-          cat << EOF >> README.md
-          # Merrier说
-          使用Hexo进行搭建，利用GitHub Action实现持续集成
-          ## 自动部署集成日志
-          部署状态 | 集成结果 | 参考值
-          ---|---|---
-          完成时间 | ${{ steps.get_time.outputs.time }} | yyyy-mm-dd hh:mm:ss
-          部署环境 | ${{ runner.os }} + ${{ matrix.node-version }} | window | linux + 对应版本号
-          部署类型 | ${{ github.event_name }} | push | pull_request | 其他类型等
-          仓库地址 | ${{ github.repository }} | owner_name/repo_name
-          提交分支 | ${{ github.sha }} | hash值
-          提交信息 | ${{ github.event.commits[0].message }} |
-          Job ID   | ${{ github.run_id }} |
-          Job NUM  | ${{ github.run_number }} |
-          EOF
-      # 初始化Git仓库
-      - name: Initialize Git
-        working-directory: ./public
-        run: |
+          test -n "$GH_TOKEN"
+          target_repo="${GH_REF:-github.com/$GITHUB_REPOSITORY.git}"
           git init
-          git config user.name "merrier"
-          git config user.email "953075999@qq.com"
-
-      # 添加文件到暂存区
-      - name: Add files & Commit changes
-        working-directory: ./public
-        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
-          git commit -m "Update Blog By GitHub Action With Build ${{ github.run_number }}"
-
-      - name: Push to master
-        working-directory: ./public
-        run: |
-          current_branch=$(git rev-parse --abbrev-ref HEAD)
-          git remote add target_repo https://${{ secrets.GH_TOKEN }}@${{ secrets.GH_REF }}
-          git push --force --quiet "https://${{ secrets.GH_TOKEN }}@${{ secrets.GH_REF }}" $current_branch:master
-
-      # 创建标签
-      - name: Push Tags
-        working-directory: ./public
-        run: |
-          current_branch=$(git rev-parse --abbrev-ref HEAD)
-          git tag v1.1.${{ github.run_number }} -a -m "Auto Tagged By GitHub Action With Build ${{ github.run_number }}"
-          git push --quiet "https://${{ secrets.GH_TOKEN }}@${{ secrets.GH_REF }}" $current_branch:master --tags
+          git commit -m "Update Blog By GitHub Action With Build $GITHUB_RUN_NUMBER"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@${target_repo}"
+          git push --force --quiet origin "HEAD:$PUBLISH_BRANCH"
+          tag="v1.1.$GITHUB_RUN_NUMBER"
+          if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then tag="$tag.$GITHUB_RUN_ATTEMPT"; fi
+          git tag "$tag" -a -m "Auto Tagged By GitHub Action With Build $GITHUB_RUN_NUMBER"
+          git push --quiet origin "$tag"
+      - name: Submit published URLs to Baidu
+        if: github.event_name != 'pull_request'
+        env:
+          BAIDU_PUSH_API: ${{ secrets.BAIDU_PUSH_API }}
+          BAIDU_LIMIT: ${{ vars.BAIDU_LIMIT || '100' }}
+        run: node themes/qing/tools/submit-baidu.cjs

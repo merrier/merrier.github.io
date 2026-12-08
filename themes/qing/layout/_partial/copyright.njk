@@ -12,10 +12,12 @@
                 </span> |
                 <span>
                     Theme by <a href="https://github.com/merrier/hexo-theme-qing" class="copyright-links" target="_blank" rel="nofollow">Qing</a>
-                </span> |
-                <span>
-                    ICP 证： <a href="https://beian.miit.gov.cn/" class="copyright-links" target="_blank" rel="nofollow">京ICP备17022347号-1</a>
                 </span>
+                {% if theme.icp %}
+                | <span>
+                    ICP 证： <a href="https://beian.miit.gov.cn/" class="copyright-links" target="_blank" rel="nofollow noopener">{{ theme.icp | escape }}</a>
+                </span>
+                {% endif %}
             </div>
         </div>
     </div>

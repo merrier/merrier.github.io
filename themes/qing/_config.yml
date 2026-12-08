@@ -145,6 +145,12 @@ header_bg: false # 宋版书页头；仍支持 random、颜色或图片路径
 ## 首页列表底部面板
 homePanel: true
 
+## 正文外链图标提示（不改变链接打开方式）
+external_link_icon: true
+
+## 首页文章排序入口：默认顺序、最早、随机
+post_sort: true
+
 ## 缩略图自定义随机图片
 defaultImgs:
   -
@@ -221,11 +227,11 @@ valine:
   appId: xOKV9J4UeQAtVkvnJC7Kq2Jn-gzGzoHsz
   appKey: erIpQac4azoCmgfBB7Dl9maa
   placeholder: 说点什么吧
-  notify: false
-  verify: false
   avatar: mm
   meta: nick,mail
   pageSize: 10
+  serverURLs: "" # LeanCloud 自定义 API 域名，按应用要求填写
+  lang: "" # 留空跟随站点语言
 
 ## 网站访客统计
 visit_counter:
@@ -248,6 +254,10 @@ tencent_analytics:
 
 ### 百度站点认证
 baidu_site_verification:
+
+## Google 站点认证与备案号：留空不输出
+google_site_verification: ""
+icp: ""
 
 ### 百度自动推送
 baidu_push: true

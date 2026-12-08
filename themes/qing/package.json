@@ -6,7 +6,7 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/features.cjs"
   },
   "repository": {
     "type": "git",
@@ -34,7 +34,9 @@
     "hexo-generator-tag": "^0.2.0",
     "hexo-renderer-ejs": "^0.2.0",
     "hexo-renderer-marked": "^0.2.10",
-    "hexo-server": "^0.2.2"
+    "hexo-server": "^0.2.2",
+    "cheerio": "1.0.0",
+    "hexo-pagination": "4.0.0"
   },
   "devDependencies": {
     "gulp": "^4.0.2",
@@ -51,6 +53,8 @@
     "gulp-rev-append": "^0.1.8",
     "gulp-uglify": "^2.0.0",
     "jshint": "^2.9.5",
-    "jshint-stylish": "^2.2.1"
+    "jshint-stylish": "^2.2.1",
+    "jsdom": "29.0.2",
+    "nunjucks": "3.2.4"
   }
 }

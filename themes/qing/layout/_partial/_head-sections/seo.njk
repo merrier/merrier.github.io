@@ -8,11 +8,14 @@
 {% endif %}
 
 {% set robotMeta = theme.robot or 'all' %}
+{% set robotMeta = 'noindex,follow' if page.qing_sort else robotMeta %}
 <meta name="robots" content="{{ robotMeta }}" />
 <meta name="google" content="{{ robotMeta }}" />
 <meta name="googlebot" content="{{ robotMeta }}" />
 <meta name="verify" content="{{ robotMeta }}" />
-<meta name="google-site-verification" content="UkMBUrF2qTuMWfmPXWFFmc_pnqCRAxHQY1ndE0Zu1p0" />
+{% if theme.google_site_verification %}
+<meta name="google-site-verification" content="{{ theme.google_site_verification | escape }}" />
+{% endif %}
 
 {% if theme.appleIcon %}
 <link rel="apple-touch-icon" href="{{ theme.appleIcon }}" />

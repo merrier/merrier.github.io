@@ -1,21 +1,18 @@
 {% if theme.valine.enable %}
     <div id="vcomments" class="valine"></div>
-    {{ js('//cdn1.lncld.net/static/js/3.0.4/av-min.js','assets/valine.min.js') | safe }}
-
+    <p id="valine-status" role="status"{% if theme.valine.appId and theme.valine.appKey %} hidden{% endif %}>{{ __('comments_unavailable') }}</p>
+    {% if theme.valine.appId and theme.valine.appKey %}
+    <script src="https://unpkg.com/valine@1.5.3/dist/Valine.min.js"></script>
     <script>
-        new Valine({
-            av: AV,
-            el: '#vcomments',
-            appId: '{{ theme.valine.appId }}',
-            appKey: '{{ theme.valine.appKey }}',
-            placeholder: '{{ theme.valine.placeholder }}',
-            notify: {{ theme.valine.notify }},
-            verify: {{ theme.valine.verify }},
-            avatar: '{{ theme.valine.avatar }}',
-            meta: '{{ theme.valine.meta }}'.split(','),
-            pageSize: '{{ theme.valine.pageSize }}',
-            path: window.location.pathname,
-            lang: '{{ config.language }}'.toLowerCase()
-        })
+        (function() {
+            try {
+                var options = {{ qing_valine_options() | safe }};
+                options.path = window.location.pathname;
+                new Valine(options);
+            } catch (error) {
+                document.getElementById('valine-status').hidden = false;
+            }
+        })();
     </script>
+    {% endif %}
 {% endif %}

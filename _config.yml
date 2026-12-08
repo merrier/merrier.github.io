@@ -96,6 +96,11 @@ pagination_dir: page
 # theme: qing
 theme: qing
 
+# 本站信息覆盖主题默认值，主题可直接供其他站点复用
+theme_config:
+    google_site_verification: UkMBUrF2qTuMWfmPXWFFmc_pnqCRAxHQY1ndE0Zu1p0
+    icp: 京ICP备17022347号-1
+
 # Deployment
 ## Docs: https://hexo.io/docs/deployment.html
 deploy:

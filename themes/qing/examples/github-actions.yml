@@ -1,0 +1,92 @@
+# Copy to the blog repository: .github/workflows/deploy.yml
+# Change source branches and PUBLISH_BRANCH to match your GitHub Pages settings.
+name: Qing build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qing-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PUBLISH_BRANCH: master
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check theme scripts and behavior
+        run: |
+          for file in themes/qing/scripts/*.js themes/qing/tools/*.cjs; do
+            node --check "$file"
+          done
+          node --test themes/qing/test/features.cjs
+      - name: Build and compress
+        run: |
+          npx gulp less-task
+          npx hexo clean
+          npx hexo generate
+          npx gulp
+      - name: Write deployment information
+        if: github.event_name != 'pull_request'
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message || 'Manual deployment' }}
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const e = process.env;
+          const rows = [
+            ['构建时间', new Date().toISOString()],
+            ['部署环境', `${e.RUNNER_OS} / Node ${process.version}`],
+            ['部署类型', e.GITHUB_EVENT_NAME],
+            ['仓库地址', e.GITHUB_REPOSITORY],
+            ['提交版本', e.GITHUB_SHA],
+            ['提交信息', e.HEAD_MESSAGE],
+            ['Job ID', e.GITHUB_RUN_ID],
+            ['Job NUM', e.GITHUB_RUN_NUMBER]
+          ];
+          fs.writeFileSync('public/README.md', '# ' + e.GITHUB_REPOSITORY + '\n使用 Hexo 搭建，利用 GitHub Actions 自动部署\n\n## 自动部署集成日志\n\n项目 | 值\n---|---\n' + rows.map(([key, value]) => `${key} | ${String(value).replace(/[|\r\n]/g, ' ')}`).join('\n') + '\n');
+          JS
+      - name: Publish to GitHub Pages branch
+        if: github.event_name != 'pull_request'
+        working-directory: public
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_REF: ${{ secrets.GH_REF }}
+        run: |
+          test -n "$GH_TOKEN"
+          target_repo="${GH_REF:-github.com/$GITHUB_REPOSITORY.git}"
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Update Blog By GitHub Action With Build $GITHUB_RUN_NUMBER"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@${target_repo}"
+          git push --force --quiet origin "HEAD:$PUBLISH_BRANCH"
+          tag="v1.1.$GITHUB_RUN_NUMBER"
+          if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then tag="$tag.$GITHUB_RUN_ATTEMPT"; fi
+          git tag "$tag" -a -m "Auto Tagged By GitHub Action With Build $GITHUB_RUN_NUMBER"
+          git push --quiet origin "$tag"
+      - name: Submit published URLs to Baidu
+        if: github.event_name != 'pull_request'
+        env:
+          BAIDU_PUSH_API: ${{ secrets.BAIDU_PUSH_API }}
+          BAIDU_LIMIT: ${{ vars.BAIDU_LIMIT || '100' }}
+        run: node themes/qing/tools/submit-baidu.cjs

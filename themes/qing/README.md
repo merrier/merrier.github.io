@@ -46,11 +46,11 @@ theme: qing
 
 ### 3. 安装依赖与构建
 
-主题的 Gulp 路径以 **Hexo 博客根目录**为基准。先在博客根目录安装所需依赖：
+请使用 Node.js 22.13 或更新的 Node.js 22／24 版本。主题的 Gulp 路径以 **Hexo 博客根目录**为基准。先在博客根目录安装所需依赖：
 
 ```bash
-npm install hexo-renderer-nunjucks hexo-renderer-less
-npm install --save-dev gulp gulp-less gulp-rename gulp-clean-css gulp-autoprefixer gulp-uglify gulp-jshint jshint jshint-stylish gulp-plumber gulp-htmlclean gulp-htmlmin gulp-rev-append
+npm install hexo-renderer-nunjucks hexo-renderer-less cheerio@1.0.0 hexo-pagination@4.0.0
+npm install --save-dev gulp@4 gulp-less@4 gulp-rename@1 gulp-clean-css@4 gulp-autoprefixer@3 gulp-uglify@2 gulp-jshint@2 jshint@2 jshint-stylish@2 gulp-plumber@1 gulp-htmlclean@2 gulp-htmlmin@3 gulp-rev-append@0.1 jsdom@29.0.2 nunjucks@3.2.4
 ```
 
 在博客根目录的 `gulpfile.js` 中引入主题任务（已有任务时按需合并）：
@@ -206,6 +206,12 @@ header_bg: false
 ## 首页列表底部面板
 homePanel: true
 
+## 正文外链图标提示
+external_link_icon: true
+
+## 首页排序：默认顺序、最早、随机
+post_sort: true
+
 ## 截取文章首页描述字数
 excerptLength: 120
 
@@ -249,6 +255,8 @@ valine:
    enable: false
    appId: xOKV9J4UeQAtVkvnJC7Kq2Jn-gzGzoHsz
    appKey: erIpQac4azoCmgfBB7Dl9maa
+   serverURLs: '' # 按 LeanCloud 应用要求配置自定义 API 域名
+   lang: '' # 留空跟随站点语言
 
 # ==========================================
 # 网站访客与分析统计
@@ -268,6 +276,10 @@ tencent_analytics:
 baidu_site_verification:
 baidu_push: true
 
+## 留空不输出；本站信息建议放在博客根配置的 theme_config 中
+icp: ''
+google_site_verification: ''
+
 # ==========================================
 # 网站主题基础配置
 # ==========================================
@@ -275,6 +287,81 @@ since: 2018
 robot: 'all' ### 控制搜索引擎的抓取和索引编制行为
 version: 1.0.2
 ```
+
+## 外链、排序和站点信息
+
+- `external_link_icon: true`：构建时为正文外部 HTTP(S) 文字链接添加 `↗`，不改变链接打开方式。本站链接、锚点、邮箱、图片链接和代码块不加图标。修改开关后运行 `npx hexo clean` 再生成，避免使用旧正文缓存。基于 [Hexo 的 after_post_render 过滤器](https://hexo.io/api/filter.html)，保留现有 Markdown 渲染器，无须迁移到 unified。
+- `post_sort: true`：首页提供默认顺序、最早和随机入口。默认顺序遵循根配置 `index_generator.order_by`（`-date` 显示“最新”）。其他顺序生成在首页路径下的 `sort/oldest/` 和 `sort/random/`，对全部已发布文章排序并保留分页。随机顺序在每次构建时生成，同一次发布内保持一致，翻页不会重复或漏掉文章。排序页标记 `noindex,follow`。关闭开关后需清理旧生成目录。
+- 浏览量排序尚未接入，需要先确定可查询全站文章浏览量的数据源。
+- `icp` 和 `google_site_verification` 留空时不输出；备案链接固定指向备案官网。博客自己的值建议通过根目录 `_config.yml` 覆盖，避免修改主题模板：
+
+```yaml
+theme_config:
+  icp: '你的备案号'
+  google_site_verification: '你的站点验证码'
+```
+
+## Valine 评论
+
+主题按 [Valine 官方接入方式](https://valine.js.org/quickstart.html)加载固定版本 `1.5.3` 的完整 SDK，不再依赖缺失的本地脚本或单独的旧 LeanCloud SDK。只选择一种评论系统开启；要使用 Valine，先关闭 Disqus 等其他评论开关，再填写自己的 LeanCloud 应用配置：
+
+```yaml
+theme_config:
+  disqus:
+    enable: false
+  valine:
+    enable: true
+    appId: '你的 App ID'
+    appKey: '你的客户端 App Key'
+    serverURLs: '' # 如应用要求自定义 API 域名，在这里填写
+    lang: 'zh-CN'
+    placeholder: '说点什么吧'
+    avatar: 'mp'
+    meta: 'nick,mail,link'
+    pageSize: 10
+```
+
+按应用配置网站域名与服务端权限。文章以 URL 路径区分评论，查询参数不会产生新的评论区。凭据为空时不加载 SDK；脚本加载或初始化失败时显示“评论暂不可用”。原来的 `notify`、`verify` 已在 Valine 1.4 起废弃，不再传入；参见[官方配置文档](https://valine.js.org/configuration.html)。测试使用模拟 SDK，不会向评论服务写入内容。
+
+## GitHub Pages 自动部署与百度提交
+
+将 [工作流示例](examples/github-actions.yml) 复制到**博客仓库**的 `.github/workflows/deploy.yml`，而不是主题仓库。按站点情况修改源码分支（示例为 `main`）和 `PUBLISH_BRANCH`（示例为 `master`），继续使用 GitHub Pages 的分支部署方式。
+
+前置条件：
+
+1. 按安装步骤配置博客依赖和根目录 `gulpfile.js`，提交 `package-lock.json`；`themes/qing` 需随仓库提交或通过 Git 子模块检出。
+2. 在博客仓库 Secrets 配置 `GH_TOKEN`（具有目标仓库写入权限）。可选 `GH_REF` 为 `github.com/用户名/仓库名.git`；未配置时使用当前仓库。
+3. GitHub Pages 指向发布分支的根目录。该分支仅存放生成产物，部署沿用覆盖发布分支的方式；源码保留在源码分支，可重跑旧提交的工作流回退。
+
+工作流在 PR 中只做脚本检查、行为测试、LESS 编译、Hexo 生成和资源压缩；源码分支推送及手动运行时才发布。清理与生成串行执行，避免两者并发导致产物丢失。图片压缩仍未实现，不包含在这轮功能中。
+
+### 从 sitemap 自动提交百度链接
+
+博客需安装 `hexo-generator-baidu-sitemap` 并生成 `public/baidusitemap.xml`。在百度搜索资源平台获取普通收录的完整 API 提交地址，将其保存为仓库 Secret **`BAIDU_PUSH_API`**（含 `site`、`token` 参数），不要写入主题配置或前端文件。以平台提供的地址为准；[百度接口说明](https://ziyuan.baidu.com/wiki/3019)中的普通收录地址为 `http://data.zz.baidu.com/urls?site=...&token=...`。
+
+发布分支推送成功后，工作流运行 `tools/submit-baidu.cjs`：从 sitemap 提取本站链接、去重、优先选择最近修改的页面，通过 API 提交。默认最多 100 条，可用仓库变量 `BAIDU_LIMIT` 调整。未配置 Secret 时明确跳过；请求失败、部分拒绝或配额不足不会被记为成功。提交被接受不等于页面已收录。
+
+本地只预览、不发送请求：
+
+```bash
+BAIDU_SITE=https://example.com BAIDU_LIMIT=10 node themes/qing/tools/submit-baidu.cjs --dry-run
+```
+
+可在命令后指定其他 sitemap 路径；脚本支持普通 `urlset` 文件，不支持 sitemap 索引。**这里自动提交的是 sitemap 中的页面链接，不是向后台登记 sitemap 文件地址。** 后台登记仍需在平台操作；配置凭据后的真实提交结果需以运行日志为准。
+
+## 功能验证
+
+在博客根目录执行：
+
+```bash
+node --test themes/qing/test/features.cjs
+npx gulp less-task
+npx hexo clean
+npx hexo generate
+npx gulp
+```
+
+功能测试覆盖外链识别、可选站点信息、全量排序分页、Valine 配置及加载失败、百度链接筛选与响应校验。`test/render.cjs` 是作者博客的页面回归检查，依赖该博客的文章和配置，不是通用站点的必跑测试。
 
 ## 🛠 开发与调试
 

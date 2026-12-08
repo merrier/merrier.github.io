@@ -36,3 +36,9 @@ notification: お知らせ
 toc: 目次
 visit_counter_uv: アクセス量
 visit_counter_pv: 訪問者数
+post_sort: 記事の並び順
+sort_newest: 新しい順
+sort_default: 標準
+sort_oldest: 古い順
+sort_random: ランダム
+comments_unavailable: コメントは現在利用できません。しばらくしてから再度お試しください。

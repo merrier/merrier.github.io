@@ -36,3 +36,9 @@ notification: 网站公告
 toc: 文章目录
 visit_counter_uv: 访客数
 visit_counter_pv: 访问量
+post_sort: 文章排序
+sort_newest: 最新
+sort_default: 默认
+sort_oldest: 最早
+sort_random: 随机
+comments_unavailable: 评论暂不可用，请稍后重试。

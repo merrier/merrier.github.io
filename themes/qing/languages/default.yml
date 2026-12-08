@@ -36,3 +36,9 @@ notification: Notification
 toc: Table of Contents
 visit_counter_uv: Visitors
 visit_counter_pv: Total
+post_sort: Sort articles
+sort_newest: Newest
+sort_default: Default
+sort_oldest: Oldest
+sort_random: Random
+comments_unavailable: Comments are unavailable. Please try again later.

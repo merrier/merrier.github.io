@@ -1,0 +1,156 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { createRequire } = require('node:module');
+const { JSDOM } = require('jsdom');
+const nunjucks = require('nunjucks');
+const { sitemapURLs, submitURLs } = require('../tools/submit-baidu.cjs');
+const theme = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(theme, name), 'utf8');
+
+function registration(file, type) {
+    let callback;
+    const filename = path.join(theme, 'scripts', file);
+    vm.runInNewContext(fs.readFileSync(filename, 'utf8'), {
+        hexo: { extend: { [type]: { register: (name, fn) => { callback = fn; } } } },
+        require: createRequire(filename), URL, Math
+    }, { filename });
+    return callback;
+}
+const externalLinks = registration('external-links.js', 'filter');
+const sortPosts = registration('post-sort.js', 'generator');
+const valineOptions = registration('valine.js', 'helper');
+const render = (file, context) => nunjucks.renderString(read(file), context);
+const documentOf = html => new JSDOM(html).window.document;
+
+test('external links: preserve content, ignore internal/image/code/non-HTTP links, remain idempotent', () => {
+    const context = { theme: { config: { external_link_icon: true } }, config: { url: 'https://example.com/blog/' } };
+    const content = '<p>中文 &amp; text <a href="https://other.test/x?a=1&amp;b=2">外部 <em>链接</em></a>' +
+        '<a href="//other.test/x">协议相对</a><a href="http://example.com/a">本站</a><a href="../a">相对</a>' +
+        '<a href="#id">锚点</a><a href="mailto:a@b.test">邮件</a><a href="https://other.test"><img src="/a.png">图片</a>' +
+        '<code><a href="https://other.test">代码</a></code><a href="http://[">无效</a></p>';
+    const result = externalLinks.call(context, { content }).content;
+    const doc = documentOf(result);
+    assert.equal(doc.querySelectorAll('.external-link-icon').length, 2);
+    assert.equal(doc.querySelector('a').getAttribute('href'), 'https://other.test/x?a=1&b=2');
+    assert.equal(doc.querySelector('em').textContent, '链接');
+    assert(doc.querySelector('p').textContent.startsWith('中文 & text'));
+    assert.equal(externalLinks.call(context, { content: result }).content, result);
+    context.theme.config.external_link_icon = false;
+    assert.equal(externalLinks.call(context, { content }).content, content);
+});
+
+test('optional site verification and ICP values are escaped and omitted when empty', () => {
+    const context = { theme: {}, config: {}, page: {}, partial: () => '' };
+    const seo = 'layout/_partial/_head-sections/seo.njk';
+    const copyright = 'layout/_partial/copyright.njk';
+    assert(!documentOf(render(seo, context)).querySelector('[name="google-site-verification"]'));
+    assert(!documentOf(render(copyright, context)).querySelector('[href="https://beian.miit.gov.cn/"]'));
+    context.theme = { google_site_verification: 'token"<tag>', icp: '测试<script>号' };
+    assert.equal(documentOf(render(seo, context)).querySelector('[name="google-site-verification"]').content, 'token"<tag>');
+    const doc = documentOf(render(copyright, context));
+    assert.equal(doc.querySelector('[href="https://beian.miit.gov.cn/"]').textContent, '测试<script>号');
+    assert.equal(doc.querySelectorAll('script').length, 0);
+    context.page.qing_sort = 'random';
+    assert.equal(documentOf(render(seo, context)).querySelector('[name="robots"]').content, 'noindex,follow');
+});
+
+const posts = Array.from({ length: 9 }, (_, i) => ({ id: i, date: new Date(2020, 0, i + 1) })).reverse();
+const locals = { posts: { sort: () => ({ toArray: () => posts.slice().sort((a, b) => a.date - b.date) }) } };
+function sortContext(perPage = 2) {
+    return { theme: { config: { post_sort: true } }, config: { index_generator: { path: 'journal', per_page: perPage }, pagination_dir: 'p' } };
+}
+test('sorting covers every article once across pages and preserves pagination paths', () => {
+    const routes = sortPosts.call(sortContext(), locals);
+    for (const mode of ['oldest', 'random']) {
+        const selected = routes.filter(route => route.data.qing_sort === mode);
+        const ids = Array.from(selected).flatMap(route => Array.from(route.data.posts, post => post.id));
+        assert.equal(selected.length, 5);
+        assert.deepEqual(ids.slice().sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+        if (mode === 'oldest') assert.deepEqual(ids, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+        assert.equal(selected[0].data.next_link, `journal/sort/${mode}/p/2/`);
+        assert.equal(selected[1].data.prev_link, `journal/sort/${mode}/`);
+        assert.equal(selected[4].data.next, 0);
+    }
+    assert.equal(posts[0].id, 8, 'source collection is not mutated');
+});
+test('sorting handles disabled mode, empty collection and no pagination', () => {
+    const context = sortContext(0);
+    const routes = sortPosts.call(context, locals);
+    assert.equal(routes.length, 2);
+    assert(routes.every(route => route.data.posts.length === 9));
+    context.theme.config.post_sort = false;
+    assert.equal(sortPosts.call(context, locals).length, 0);
+    assert.equal(sortPosts.call(sortContext(), { posts: { sort: () => ({ toArray: () => [] }) } }).length, 0);
+});
+test('sort navigation works under a subdirectory and identifies current order', () => {
+    const context = { theme: { post_sort: true }, config: { index_generator: { path: 'journal', order_by: '-date' } }, page: { qing_sort: 'oldest' },
+        __: key => key, url_for: value => '/blog/' + value.replace(/^\//, '') };
+    const doc = documentOf(render('layout/_partial/post-sort.njk', context));
+    assert.equal(doc.querySelector('a').getAttribute('href'), '/blog/journal/');
+    assert.equal(doc.querySelector('[aria-current]').getAttribute('href'), '/blog/journal/sort/oldest/');
+    context.theme.post_sort = false;
+    assert(!documentOf(render('layout/_partial/post-sort.njk', context)).querySelector('nav'));
+});
+
+function valineContext() {
+    return { theme: { valine: { enable: true, appId: 'id', appKey: 'key', placeholder: "引用 '</script>\u2028", serverURLs: 'https://api.example.com', meta: 'nick, mail' } },
+        config: { language: 'zh-CN' }, __: () => '评论暂不可用' };
+}
+test('Valine serializes configuration safely and initializes on the article path', () => {
+    const context = valineContext();
+    const json = valineOptions.call(context);
+    assert(!json.includes('<') && !json.includes('\u2028'));
+    assert.equal(JSON.parse(json).placeholder, context.theme.valine.placeholder);
+    context.qing_valine_options = () => json;
+    const dom = new JSDOM(render('layout/_vendor/comments/valine.njk', context), { url: 'https://example.com/post.html?x=1#title', runScripts: 'outside-only' });
+    let received;
+    dom.window.Valine = function(options) { received = options; };
+    const doc = dom.window.document;
+    assert.equal(doc.querySelector('script[src]').src, 'https://unpkg.com/valine@1.5.3/dist/Valine.min.js');
+    dom.window.eval(doc.querySelector('script:not([src])').textContent);
+    assert.equal(received.path, '/post.html');
+    assert.equal(received.serverURLs, 'https://api.example.com');
+    assert.equal(received.lang, 'zh-CN');
+    assert.equal(received.meta.join(','), 'nick,mail');
+    assert.equal(doc.querySelector('#valine-status').hidden, true);
+    delete dom.window.Valine;
+    dom.window.eval(doc.querySelector('script:not([src])').textContent);
+    assert.equal(doc.querySelector('#valine-status').hidden, false, 'CDN failure is visible');
+    dom.window.close();
+});
+test('Valine with missing credentials does not load or initialize the remote SDK', () => {
+    const context = valineContext();
+    context.theme.valine.appKey = '';
+    const doc = documentOf(render('layout/_vendor/comments/valine.njk', context));
+    assert.equal(doc.querySelectorAll('script').length, 0);
+    assert.equal(doc.querySelector('#valine-status').hidden, false);
+});
+
+const sitemap = '<urlset><url><loc>https://example.com/old</loc><lastmod>2020-01-01</lastmod></url>' +
+    '<url><loc>https://example.com/new?a=1&amp;b=2</loc><lastmod>2025-01-01</lastmod></url>' +
+    '<url><loc>https://example.com/old</loc></url><url><loc>https://other.test/</loc></url>' +
+    '<url><loc>http://example.com/wrong-protocol</loc></url><url><loc>invalid</loc></url></urlset>';
+test('Baidu sitemap parsing decodes XML, deduplicates, filters site and prioritizes recent URLs', () => {
+    assert.deepEqual(sitemapURLs(sitemap, 'https://example.com', 100), ['https://example.com/new?a=1&b=2', 'https://example.com/old']);
+    assert.equal(sitemapURLs(sitemap, 'https://example.com', 1).length, 1);
+    assert.throws(() => sitemapURLs('<sitemapindex/>', 'example.com', 100), /urlset/);
+});
+test('Baidu submission sends plain-text URLs and validates full acceptance', async () => {
+    const urls = ['https://example.com/a', 'https://example.com/b'];
+    const endpoint = 'http://data.zz.baidu.com/urls?site=example.com&token=test';
+    const result = await submitURLs(urls, endpoint, async (url, options) => {
+        assert.equal(url, endpoint);
+        assert.equal(options.body, urls.join('\n'));
+        assert.equal(options.method, 'POST');
+        assert.equal(options.redirect, 'error');
+        return { ok: true, json: async () => ({ success: 2, remain: 98 }) };
+    });
+    assert.deepEqual(result, { success: 2, remain: 98 });
+    for (const payload of [{ error: 401 }, { success: 1 }, { success: 2, not_valid: ['bad'] }]) {
+        await assert.rejects(submitURLs(urls, endpoint, async () => ({ ok: true, json: async () => payload })));
+    }
+    await assert.rejects(submitURLs(urls, endpoint, async () => ({ ok: false, status: 500 })), /HTTP 500/);
+});
