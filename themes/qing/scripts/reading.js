@@ -12,7 +12,8 @@ hexo.extend.helper.register('qing_body', function(content) {
 const records = new Map();
 let total = 0;
 let firstPost;
-hexo.extend.filter.register('before_generate', function() {
+// Use the same published posts for statistics and sorting, after Hexo refreshes locals.
+hexo.extend.generator.register('qing-updated', function(locals) {
     const history = new Map();
     try {
         const log = execFileSync('git', ['-c', 'core.quotePath=false', 'log', '--format=@%ct', '--name-only', '--no-renames', '--', this.config.source_dir + '/_posts'], {
@@ -29,7 +30,7 @@ hexo.extend.filter.register('before_generate', function() {
     records.clear();
     total = 0;
     firstPost = Date.now();
-    this.locals.get('posts').forEach(post => {
+    locals.posts.forEach(post => {
         const $ = load(post.content || '', null, false);
         $('pre,script,style,.highlight,.external-link-icon').remove();
         $('p,li,h1,h2,h3,h4,h5,h6,br').after(' ');
@@ -39,6 +40,14 @@ hexo.extend.filter.register('before_generate', function() {
         firstPost = Math.min(firstPost, +post.date);
         total += words;
         records.set(post.path, { words, updated, post, tags: post.tags.map(t => t.name), categories: post.categories.map(c => c.name) });
+    });
+    if (!this.theme.config.post_sort || !this.theme.config.show_updated) return [];
+    const config = this.config.index_generator;
+    const posts = locals.posts.toArray().slice().sort((a, b) =>
+        records.get(b.path).updated - records.get(a.path).updated || b.date - a.date);
+    return require('hexo-pagination')((config.path ? config.path.replace(/\/$/, '') + '/' : '') + 'sort/updated', posts, {
+        perPage: config.per_page, layout: 'index', format: (this.config.pagination_dir || 'page') + '/%d/',
+        data: { __index: true, qing_sort: 'updated' }
     });
 });
 
@@ -72,15 +81,5 @@ hexo.on('ready', function() {
             offset = end;
         }
         return pages;
-    });
-});
-hexo.extend.generator.register('qing-updated', function(locals) {
-    if (!this.theme.config.post_sort || !this.theme.config.show_updated) return [];
-    const config = this.config.index_generator;
-    const posts = locals.posts.toArray().slice().sort((a, b) =>
-        records.get(b.path).updated - records.get(a.path).updated || b.date - a.date);
-    return require('hexo-pagination')((config.path ? config.path.replace(/\/$/, '') + '/' : '') + 'sort/updated', posts, {
-        perPage: config.per_page, layout: 'index', format: (this.config.pagination_dir || 'page') + '/%d/',
-        data: { __index: true, qing_sort: 'updated' }
     });
 });
