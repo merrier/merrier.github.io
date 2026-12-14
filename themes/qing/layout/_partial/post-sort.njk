@@ -6,6 +6,7 @@
     <span>{{ __('post_sort') }}</span>
     <a href="{{ url_for(base or '/') }}"{% if mode == 'default' %} aria-current="page"{% endif %}>{{ __('sort_newest') if config.index_generator.order_by == '-date' else __('sort_default') }}</a>
     <a href="{{ url_for(base + 'sort/oldest/') }}"{% if mode == 'oldest' %} aria-current="page"{% endif %}>{{ __('sort_oldest') }}</a>
+    {% if theme.show_updated %}<a href="{{ url_for(base + 'sort/updated/') }}"{% if mode == 'updated' %} aria-current="page"{% endif %}>{{ __('recent_update') }}</a>{% endif %}
     <a href="{{ url_for(base + 'sort/random/') }}"{% if mode == 'random' %} aria-current="page"{% endif %}>{{ __('sort_random') }}</a>
 </nav>
 {% endif %}

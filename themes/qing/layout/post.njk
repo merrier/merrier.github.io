@@ -11,6 +11,13 @@
             </span>
         </h1>
         {{ partial('_partial/article-meta', {post: page}) | safe }}
+        {% set info = qing_info(page) %}
+        {% if info %}
+        <div class="reading-meta">
+            {% if theme.reading_stats %}<span>{{ info.words }} {{ __('words') }} · {{ ((info.words / 400) | round(0, 'ceil')) or 1 }} {{ __('minutes') }}</span>{% endif %}
+            {% if theme.show_updated and date(info.updated, 'YYYY-MM-DD') != date(page.date, 'YYYY-MM-DD') %}<span>{{ __('update') }} {{ date(info.updated, 'YYYY-MM-DD') }}</span>{% endif %}
+        </div>
+        {% endif %}
         {% if theme.warning.enable %}
             {% set diffDays = moment(Date.now()).diff(moment(page.date), 'day') %}
             {% if (theme.warning.days != 0) and diffDays > (theme.warning.days or 300) %}
@@ -28,8 +35,9 @@
         {{ toc(page.content, {list_number: false}) | safe }}
     </details>
     {% endif %}
-    <div class="post-body post-content">
-        {{ page.content | safe }}
+    <div class="post-body post-content" data-reader="{{ theme.reader | dump | escape }}"
+         data-labels="{{ [__('copy'), __('copied'), __('copy_failed'), __('expand'), __('collapse'), __('copy_link'), __('resume'), __('dismiss'), __('image_error')] | dump | escape }}">
+        {{ qing_body(page.content) | safe }}
     </div>
     {% if theme.reward.alipay or theme.reward.wepay %}
         {{ partial('_partial/reward') | safe }}
@@ -48,6 +56,14 @@
     </div>
 </article>
 
+{% set related = qing_related(page, theme.related_limit) %}
+{% if related.length %}
+<section class="qing-related">
+    <h2>{{ __('related') }}</h2>
+    {% for item in related %}<a href="{{ url_for(item.path) }}">{{ item.title | escape }}</a>{% endfor %}
+</section>
+{% endif %}
+<script defer src="{{ url_for('js/reader.js') }}"></script>
 <div class="article-nav prev-next-wrap clearfix">
     {% if page.prev %}
         <a href="{{ url_for(page.prev.path) | safe }}" class="pre-post btn btn-default" title='{{ page.prev.title | safe }}'>

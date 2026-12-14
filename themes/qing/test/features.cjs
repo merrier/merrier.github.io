@@ -154,3 +154,46 @@ test('Baidu submission sends plain-text URLs and validates full acceptance', asy
     }
     await assert.rejects(submitURLs(urls, endpoint, async () => ({ ok: false, status: 500 })), /HTTP 500/);
 });
+
+test('reader copies multiline code without gutters, expands, highlights and resumes', () => {
+    const dom = new JSDOM('<aside id="article-toc"><div class="toc"><a href="#a">A</a><a href="#b">B</a></div></aside>' +
+        '<article data-reader><h2 id="a">A</h2><figure class="highlight js"><div class="gutter"><pre>1<br>2</pre></div>' +
+        '<div class="code"><pre><span class="line">abc</span><br><span class="line">  def</span></pre></div></figure>' +
+        '<h2 id="b">B</h2></article>', { url: 'https://example.org/test', runScripts: 'outside-only' });
+    const w = dom.window;
+    const d = w.document;
+    const body = d.querySelector('article');
+    body.dataset.reader = JSON.stringify({ toc: true, resume: true, copy_heading: true, copy_code: true, fold_lines: 1 });
+    body.dataset.labels = JSON.stringify(['Copy','Done','Error','Expand','Collapse','Link','Resume','Dismiss']);
+    let copied, offset;
+    w.navigator.clipboard = { writeText: async text => { copied = text; } };
+    w.localStorage.setItem('qing:reading:/test', '0.4');
+    w.scrollBy = (_, y) => { offset = y; };
+    Object.defineProperty(body, 'offsetHeight', { value: 5000 });
+    d.querySelector('#b').getBoundingClientRect = () => ({ top: 600 });
+    w.eval(read('source/js/reader.js'));
+    assert.equal(d.querySelector('[aria-current]').hash, '#a');
+    d.querySelector('.reading-resume button').click();
+    assert.equal(offset, 2000);
+    assert(d.querySelector('figure.code-folded'));
+    d.querySelector('.code-tools button').click();
+    assert.equal(copied, 'abc\n  def');
+    d.querySelector('.code-tools [aria-expanded]').click();
+    assert(!d.querySelector('.code-folded'));
+    d.querySelector('#b button').click();
+    assert.equal(copied, 'https://example.org/test#b');
+    dom.window.close();
+});
+
+test('pin priorities move posts across pages without duplicates or changing tied order', async () => {
+    const pages = [[{ id: 1 }, { id: 2 }], [{ id: 3, pin: 5 }, { id: 4, pin: 10 }], [{ id: 5, pin: 5 }]];
+    const generator = {
+        get: () => () => pages.map(items => ({ data: { posts: { toArray: () => items, length: items.length } } })),
+        register(name, handler) { this[name] = handler; }
+    };
+    const noop = { register() {} };
+    const hexo = { on: (_, fn) => fn(), extend: { generator, helper: noop, filter: noop } };
+    vm.runInNewContext(read('scripts/reading.js'), { hexo, require });
+    const result = await generator.index.call({ theme: { config: { post_pin: true } } }, { posts: { toArray: () => pages.flat() } });
+    assert.deepEqual(result.map(p => p.data.posts.map(item => item.id)), [[4, 3], [5, 1], [2]]);
+});

@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -41,6 +43,7 @@ jobs:
           npx gulp less-task
           npx hexo clean
           npx hexo generate
+          node themes/qing/tools/images.cjs
           npx gulp
       - name: Write deployment information
         if: github.event_name != 'pull_request'

@@ -51,7 +51,8 @@
     "gulp-rev-append": "^0.1.8",
     "gulp-uglify": "^2.0.0",
     "jshint": "^2.9.5",
-    "jshint-stylish": "^2.2.1"
+    "jshint-stylish": "^2.2.1",
+    "sharp": "0.34.5"
   },
   "overrides": {
     "graceful-fs": "^4.2.11"

@@ -56,7 +56,7 @@ img:
 
 已提供 `themes/qing/examples/github-actions.yml`，可复制到博客仓库使用。博客实际工作流也已同步：PR 仅检查和构建，源码分支推送时发布；先检查脚本和行为测试，再依次编译 LESS、清理、生成、压缩，避免清理与生成并发。
 
-继续使用 GitHub Pages 发布分支方案。通用示例需配置源码分支、发布分支和仓库 Secret；图片压缩仍在待完成清单中。
+继续使用 GitHub Pages 发布分支方案。通用示例需配置源码分支、发布分支和仓库 Secret；图片优化已加入构建流程。
 
 参考：[github-actions-hexo](https://github.com/yrpang/github-actions-hexo)。
 
@@ -84,6 +84,20 @@ img:
 
 代码：`themes/qing/scripts/post-sort.js`、`themes/qing/layout/_partial/post-sort.njk`。用户已确认原笔记的“按照浏览器进行排序”指“按浏览量排序”，该项等数据源确定后再做。
 
+### 2026 年 12 月 14 日新增功能
+
+- 文章显示字数、预计阅读时间与实际更新日期。页脚汇总文章数、字数和从首篇文章算起的天数。
+- 目录跟随并高亮当前章节，支持复制章节链接，在同一浏览器继续上次阅读。
+- 代码块可复制全文，超过 24 行默认折叠，可随时展开。
+- 正文图片支持懒加载和失败提示。发布时压缩本地 JPG、PNG 为 WebP，仅在副本更小时使用，保留原图供回退。
+- 首页新增最近更新排序。文章头部用 `pin` 正整数设置默认首页的置顶优先级，正文后按系列标题、分类和标签推荐相关文章。
+
+原始参考资料
+
+- 参考：[pngquant](https://github.com/kornelski/pngquant)、[imagemin](https://github.com/imagemin/imagemin)、[JPG／PNG 压缩及 WebP 转换文章](https://juejin.im/post/5df184da518825125e1bad11)。
+- 参考：[reading-time](https://github.com/ngryman/reading-time)。
+- 参考：https://x-nicolo.github.io/。
+
 ## 待完成
 
 ### 待配置或验证
@@ -102,24 +116,6 @@ img:
 没有专门的公众号关注、二维码或引导模块，现有微信二维码用于打赏。
 
 参考：[blog-to-wechat](https://github.com/shfshanyue/op-note/blob/master/blog-to-wechat.md)。
-
-#### 自动压缩图片与格式转换
-
-没有图片压缩或 WebP 转换任务，现有 Gulp 压缩仅处理 CSS、JS、HTML。
-
-参考：[pngquant](https://github.com/kornelski/pngquant)、[imagemin](https://github.com/imagemin/imagemin)、[JPG／PNG 压缩及 WebP 转换文章](https://juejin.im/post/5df184da518825125e1bad11)。
-
-#### 预计阅读时间
-
-没有阅读时长计算或展示。现有阅读进度条不等于预计阅读时间。
-
-参考：[reading-time](https://github.com/ngryman/reading-time)。
-
-#### 全站字数统计
-
-没有字数统计逻辑；现有访客数、浏览量属于访问统计。
-
-参考：https://x-nicolo.github.io/。
 
 #### 复制时附加版权和原文链接
 

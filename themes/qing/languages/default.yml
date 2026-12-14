@@ -42,3 +42,19 @@ sort_default: Default
 sort_oldest: Oldest
 sort_random: Random
 comments_unavailable: Comments are unavailable. Please try again later.
+recent_update: Recently updated
+pinned: Pinned
+articles: articles
+words: words
+minutes: min read
+copy: Copy code
+copied: Copied
+copy_failed: Copy failed
+expand: Expand code
+collapse: Collapse code
+copy_link: Copy section link
+resume: Resume reading
+dismiss: Dismiss
+image_error: Image unavailable
+related: Related articles
+writing_days: days since first post

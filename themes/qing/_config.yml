@@ -150,6 +150,18 @@ external_link_icon: true
 
 ## 首页文章排序入口：默认顺序、最早、随机
 post_sort: true
+post_pin: true
+show_updated: true
+reading_stats: true
+site_stats: true
+related_limit: 3
+reader:
+  toc: true
+  resume: true
+  copy_code: true
+  fold_lines: 24
+  copy_heading: true
+  images: true
 
 ## 缩略图自定义随机图片
 defaultImgs:

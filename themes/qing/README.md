@@ -50,7 +50,7 @@ theme: qing
 
 ```bash
 npm install hexo-renderer-nunjucks hexo-renderer-less cheerio@1.0.0 hexo-pagination@4.0.0
-npm install --save-dev gulp@4 gulp-less@4 gulp-rename@1 gulp-clean-css@4 gulp-autoprefixer@3 gulp-uglify@2 gulp-jshint@2 jshint@2 jshint-stylish@2 gulp-plumber@1 gulp-htmlclean@2 gulp-htmlmin@3 gulp-rev-append@0.1 jsdom@29.0.2 nunjucks@3.2.4
+npm install --save-dev sharp@0.34.5 gulp@4 gulp-less@4 gulp-rename@1 gulp-clean-css@4 gulp-autoprefixer@3 gulp-uglify@2 gulp-jshint@2 jshint@2 jshint-stylish@2 gulp-plumber@1 gulp-htmlclean@2 gulp-htmlmin@3 gulp-rev-append@0.1 jsdom@29.0.2 nunjucks@3.2.4
 ```
 
 在博客根目录的 `gulpfile.js` 中引入主题任务（已有任务时按需合并）：
@@ -301,6 +301,32 @@ theme_config:
   google_site_verification: '你的站点验证码'
 ```
 
+## 阅读与文章推荐
+
+在博客根配置的 `theme_config` 中覆盖以下默认值。关闭单项时将布尔值改为 `false`，折叠行数或推荐数设为 0 即可关闭对应功能。
+
+```yaml
+theme_config:
+  post_pin: true
+  show_updated: true
+  reading_stats: true
+  site_stats: true
+  related_limit: 3
+  reader:
+    toc: true
+    resume: true
+    copy_code: true
+    fold_lines: 24
+    copy_heading: true
+    images: true
+```
+
+- 在文章头部设置 `pin: 10` 即可置顶，正数越大越靠前。只影响默认首页，其他排序保持独立。推荐依据同系列标题前缀、共同标签和分类，排除当前文章。
+- 更新时间优先用文章头部的 `updated`，其次取文件最近一次 Git 提交，无历史时用发布日期。完整历史需要 checkout 设置 `fetch-depth: 0`。开启 `post_sort` 与 `show_updated` 可按最近更新浏览。
+- 阅读时间按每分钟约 400 字估算，排除代码块，英文与数字按连续词计。页脚统计发布篇数、总字数与从第一篇文章算起的天数，随构建刷新。
+- 目录随阅读位置高亮。上次阅读位置仅保存在当前浏览器，点击提示后恢复，带章节锚点时优先定位章节。复制按钮需 HTTPS 或本机预览。长代码折叠后仍可复制全文。
+- 正文图片默认懒加载。博客根目录安装 `sharp@0.34.5`，生成后运行 `node themes/qing/tools/images.cjs`，对根路径引用的本地 JPG 和 PNG 生成更小的 WebP 副本。保留原图供失败时回退，外部地址、已有响应式图片和动图不转换。GitHub Actions 示例已包含此步骤。
+
 ## Valine 评论
 
 主题按 [Valine 官方接入方式](https://valine.js.org/quickstart.html)加载固定版本 `1.5.3` 的完整 SDK，不再依赖缺失的本地脚本或单独的旧 LeanCloud SDK。只选择一种评论系统开启；要使用 Valine，先关闭 Disqus 等其他评论开关，再填写自己的 LeanCloud 应用配置：
@@ -333,7 +359,7 @@ theme_config:
 2. 在博客仓库 Secrets 配置 `GH_TOKEN`（具有目标仓库写入权限）。可选 `GH_REF` 为 `github.com/用户名/仓库名.git`；未配置时使用当前仓库。
 3. GitHub Pages 指向发布分支的根目录。该分支仅存放生成产物，部署沿用覆盖发布分支的方式；源码保留在源码分支，可重跑旧提交的工作流回退。
 
-工作流在 PR 中只做脚本检查、行为测试、LESS 编译、Hexo 生成和资源压缩；源码分支推送及手动运行时才发布。清理与生成串行执行，避免两者并发导致产物丢失。图片压缩仍未实现，不包含在这轮功能中。
+工作流在 PR 中只做脚本检查、行为测试、LESS 编译、Hexo 生成和资源压缩；源码分支推送及手动运行时才发布。清理与生成串行执行，避免两者并发导致产物丢失。生成后运行图片优化脚本，保留原图并按需生成 WebP。
 
 ### 从 sitemap 自动提交百度链接
 
@@ -358,6 +384,7 @@ node --test themes/qing/test/features.cjs
 npx gulp less-task
 npx hexo clean
 npx hexo generate
+node themes/qing/tools/images.cjs
 npx gulp
 ```
 

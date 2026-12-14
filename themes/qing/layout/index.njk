@@ -20,14 +20,16 @@
                 <a href="{{ url_for(post.path) | safe }}">{{ post.title | safe }}</a>
             </h2>
             <div class="post-meta">
-                <time class="post-date zhui-date-wrapper" datetime="" title="">
+                {% if theme.post_pin and not page.qing_sort and post.pin > 0 %}<span class="qing-pin">{{ __('pinned') }}</span>{% endif %}
+                {% if page.qing_sort == 'updated' %}<span>{{ __('update') }} {{ date(qing_info(post).updated, 'YYYY-MM-DD') }}</span>
+                {% else %}<time class="post-date zhui-date-wrapper" datetime="" title="">
                     {% set year = date(post.date, 'YYYY') | int %}
                     {% set zhi_arr = ['申', '酉', '戌', '亥', '子', '丑', '寅', '卯', '辰', '巳', '午', '未'] %}
                     {% set zhi = zhi_arr[year % 12] %}
                     <span class="seal">{{ zhi }}</span>
                     <i class="fa fa-calendar"></i>
                     <span class="date-meta">{{ date(post.date,"YYYY年MM月DD日") | safe }}</span>
-                </time>
+                </time>{% endif %}
             </div>
         </div>
         <p class="brief">

@@ -2,6 +2,7 @@
     <div class="container">
         <div class="row">
             <div class="col-sm-12">
+                {% if theme.site_stats %}<div class="qing-total">{{ site.posts.length }} {{ __('articles') }} · {{ qing_total() }} {{ __('words') }}{% if site.posts.length %} · {{ qing_days() }} {{ __('writing_days') }}{% endif %}</div>{% endif %}
                 {{ partial('_partial/busuanzi') | safe }}
             </div>
             <div class="col-sm-12">
