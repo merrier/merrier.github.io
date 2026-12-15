@@ -34,19 +34,21 @@ hexo.extend.generator.register('qing-updated', function(locals) {
         const $ = load(post.content || '', null, false);
         $('pre,script,style,.highlight,.external-link-icon').remove();
         $('p,li,h1,h2,h3,h4,h5,h6,br').after(' ');
+        const summary = $.root().text().replace(/\s+/g, ' ').trim().slice(0, 160);
+        const image = post.img || $('img[src]').first().attr('src');
         const words = ($.root().text().match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]|[a-zA-Z0-9]+|[\p{L}\p{N}]/gu) || []).length;
         const explicit = /^updated\s*:/m.test((post.raw || '').split(/\r?\n---\s*\r?\n/)[0]);
         const updated = Math.max(+post.date, explicit ? +post.updated : history.get(this.config.source_dir + '/' + post.source) || 0);
         firstPost = Math.min(firstPost, +post.date);
         total += words;
-        records.set(post.path, { words, updated, post, tags: post.tags.map(t => t.name), categories: post.categories.map(c => c.name) });
+        records.set(post.path, { words, updated, summary, image, post, tags: post.tags.map(t => t.name), categories: post.categories.map(c => c.name) });
     });
     if (!this.theme.config.post_sort || !this.theme.config.show_updated) return [];
-    const config = this.config.index_generator;
+    const config = this.config.index_generator || {};
     const posts = locals.posts.toArray().slice().sort((a, b) =>
         records.get(b.path).updated - records.get(a.path).updated || b.date - a.date);
     return require('hexo-pagination')((config.path ? config.path.replace(/\/$/, '') + '/' : '') + 'sort/updated', posts, {
-        perPage: config.per_page, layout: 'index', format: (this.config.pagination_dir || 'page') + '/%d/',
+        perPage: config.per_page ?? this.config.per_page, layout: 'index', format: (this.config.pagination_dir || 'page') + '/%d/',
         data: { __index: true, qing_sort: 'updated' }
     });
 });
@@ -57,7 +59,7 @@ hexo.extend.helper.register('qing_total', () => total.toLocaleString('en-US'));
 hexo.extend.helper.register('qing_related', function(post, limit) {
     const current = records.get(post.path);
     if (!current || !limit) return [];
-    const series = title => title.split(/——|（|之|，/)[0];
+    const series = title => (title || '').split(/——|（|之|，/)[0];
     const overlap = (a, b) => a.filter(value => b.includes(value)).length;
     return [...records.values()].filter(r => r !== current).map(r => ({
         post: r.post, score: (series(post.title) === series(r.post.title) ? 4 : 0) + 3 * overlap(r.tags, current.tags) + overlap(r.categories, current.categories)

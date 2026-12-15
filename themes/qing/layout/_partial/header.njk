@@ -29,8 +29,10 @@
             <a class="site-title" href="{{ url_for('/') }}">{{ config.title }}</a>
             <p>{{ theme.branding or config.subtitle }}</p>
         </div>
+        {% if theme.avatar %}
         <a class="header-avatar" href="{{ url_for('/') }}" title="{{ config.author }}">
-            {{ image_tag('/images/hexo_others_8.jpeg', {alt: config.author}) | safe }}
+            {{ image_tag(theme.avatar, {alt: config.author}) | safe }}
         </a>
+        {% endif %}
     </div>
 </header>

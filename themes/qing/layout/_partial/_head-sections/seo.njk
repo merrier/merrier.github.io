@@ -1,12 +1,4 @@
-<!--SEO-->
-{% if config.description %}
-<meta name="description" content="{{ config.description }}"/>
-{% endif %}
-
-{% if config.keywords %}
-<meta name="keywords" content="{{ robotMeta }}"/>
-{% endif %}
-
+{{ qing_seo() | safe }}
 {% set robotMeta = theme.robot or 'all' %}
 {% set robotMeta = 'noindex,follow' if page.qing_sort else robotMeta %}
 <meta name="robots" content="{{ robotMeta }}" />
@@ -18,5 +10,5 @@
 {% endif %}
 
 {% if theme.appleIcon %}
-<link rel="apple-touch-icon" href="{{ theme.appleIcon }}" />
+<link rel="apple-touch-icon" href="{{ url_for(theme.appleIcon) | escape }}" />
 {% endif %}

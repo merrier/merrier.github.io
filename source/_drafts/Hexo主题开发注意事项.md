@@ -98,6 +98,14 @@ img:
 - 参考：[reading-time](https://github.com/ngryman/reading-time)。
 - 参考：https://x-nicolo.github.io/。
 
+### Qing 2.0 开源主题
+
+- 头像、作品、公告、社交链接、评论和打赏等本站配置迁入根目录 `_config.qing.yml`，主题默认配置可以独立使用。
+- 首页与文章页输出规范网址、摘要和社交分享信息，文章页另有 BlogPosting 结构化数据。
+- 主题补齐简体中文、繁体中文、英文和日文界面文案，保留自定义菜单名称。
+- 构建时校验配置、资源路径和插件。链接检查生成 `qing-links.json`，外部请求需显式开启。
+- 主题包信息、升级说明和版本记录见 Qing 的 README 与 CHANGELOG。
+
 ## 待完成
 
 ### 待配置或验证

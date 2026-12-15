@@ -1044,7 +1044,7 @@ pre {
   content: "";
 }
 .sidebar .widget .archive-list .archive-list-item .archive-list-count:after {
-  content: " 卷";
+  content: var(--qing-volume, "");
 }
 .sidebar .widget .category-list {
   display: flex;

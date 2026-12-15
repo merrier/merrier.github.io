@@ -19,9 +19,9 @@
         </div>
         {% endif %}
         {% if theme.warning.enable %}
-            {% set diffDays = moment(Date.now()).diff(moment(page.date), 'day') %}
+            {% set diffDays = moment().diff(moment(page.date), 'day') %}
             {% if (theme.warning.days != 0) and diffDays > (theme.warning.days or 300) %}
-            {% set warningTextArr = theme.warning.text.split("%d") %}
+            {% set warningTextArr = (theme.warning.text or __("age_warning")).split("%d") %}
             <p class="fa fa-exclamation-triangle warning">
                 {{ warningTextArr[0] | safe }}<strong>{{ diffDays }}</strong>{{ warningTextArr[1] | safe }}
             </p>
@@ -67,13 +67,13 @@
 <div class="article-nav prev-next-wrap clearfix">
     {% if page.prev %}
         <a href="{{ url_for(page.prev.path) | safe }}" class="pre-post btn btn-default" title='{{ page.prev.title | safe }}'>
-            <i class="fa fa-angle-left fa-fw"></i><span class="hidden-lg">上一篇</span>
+            <i class="fa fa-angle-left fa-fw"></i><span class="hidden-lg">{{ __('previous_post') }}</span>
             <span class="hidden-xs">{{ page.prev.title | safe }}</span>
         </a>
     {% endif %}
     {% if page.next %}
         <a href="{{ url_for(page.next.path) | safe }}" class="next-post btn btn-default" title='{{ page.next.title | safe }}'>
-            <span class="hidden-lg">下一篇</span>
+            <span class="hidden-lg">{{ __('next_post') }}</span>
             <span class="hidden-xs">{{ page.next.title | safe }}</span><i class="fa fa-angle-right fa-fw"></i>
         </a>
     {% endif %}

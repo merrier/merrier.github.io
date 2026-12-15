@@ -2,7 +2,7 @@
     <div class="container">
         <div class="row">
             <div class="col-sm-12">
-                <div class="navbar-header"><button type="button" class="nav-toggle-button collapsed pull-right" aria-controls="main-menu" aria-expanded="false" aria-label="菜单" id="mnav">
+                <div class="navbar-header"><button type="button" class="nav-toggle-button collapsed pull-right" aria-controls="main-menu" aria-expanded="false" aria-label="{{ __('menu_label') }}" id="mnav">
                     <span class="sr-only"></span>
                         <i class="fa fa-bars"></i>
                     </button>
@@ -12,15 +12,15 @@
                     <ul class="menu">
                         {% for item in theme.menu %}
                             <li role="presentation" class="text-center">
-                                <a href="{{ item.url | safe }}"><i class="fa {{ item.icon | safe }}"></i>{{ __(item.page+'') }}</a>
+                                <a href="{{ url_for(item.url) | escape }}"><i class="fa {{ item.icon | safe }}"></i>{{ __(item.page+'') }}</a>
                             </li>
                         {% endfor %}
                         <li role="presentation" class="text-center theme-menu-container">
-                            <a href="javascript:void(0);" id="theme-menu-trigger"><i class="fa fa-desktop" id="theme-menu-icon"></i>主题</a>
+                            <a href="javascript:void(0);" id="theme-menu-trigger"><i class="fa fa-desktop" id="theme-menu-icon"></i>{{ __('appearance') }}</a>
                             <ul class="theme-dropdown" style="width: 140px; left: 50%; margin-left: -70px; text-align: center; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-                                <li><a href="javascript:void(0);" class="theme-option" data-mode="auto"><i class="fa fa-desktop"></i> 跟随系统</a></li>
-                                <li><a href="javascript:void(0);" class="theme-option" data-mode="light"><i class="fa fa-sun-o"></i> 浅色模式</a></li>
-                                <li><a href="javascript:void(0);" class="theme-option" data-mode="dark"><i class="fa fa-moon-o"></i> 深色模式</a></li>
+                                <li><a href="javascript:void(0);" class="theme-option" data-mode="auto"><i class="fa fa-desktop"></i> {{ __('auto_mode') }}</a></li>
+                                <li><a href="javascript:void(0);" class="theme-option" data-mode="light"><i class="fa fa-sun-o"></i> {{ __('light_mode') }}</a></li>
+                                <li><a href="javascript:void(0);" class="theme-option" data-mode="dark"><i class="fa fa-moon-o"></i> {{ __('dark_mode') }}</a></li>
                             </ul>
                         </li>
                     </ul>

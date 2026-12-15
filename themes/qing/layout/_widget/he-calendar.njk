@@ -1,5 +1,5 @@
 <div class="widget he-calendar-widget">
-    <h3 class="title">日历</h3>
+    <h3 class="title">{{ __('calendar') }}</h3>
     <div class="content" style="padding: 0; background: transparent; box-shadow: none; overflow: visible;">
         {% set he_route = theme.he_calendar.route or 'he-calendar/' %}
         {% set he_width = theme.he_calendar.width or '100%' %}
@@ -11,7 +11,7 @@
         {% set he_radius = theme.he_calendar.border_radius or '2px' %}
         
         <div class="he-calendar-wrapper" style="width: {{ he_width }}; height: {{ he_height }}; overflow: hidden; border-radius: {{ he_radius }}; margin: 0 auto; position: relative;">
-            <iframe title="日历" class="he-cal-iframe" data-style="{{ url_for('css/calendar.css') }}" src="{{ url_for(he_route + 'index.html?view=' + he_view + '&defaultTheme=' + he_theme + '&hideHeader=' + he_hideHeader) }}" style="width: 100%; height: 100%; border: none; border-radius: {{ he_radius }}; background: transparent; display: block;" frameborder="0" scrolling="no"></iframe>
+            <iframe title="{{ __('calendar') }}" class="he-cal-iframe" data-style="{{ url_for('css/calendar.css') }}" src="{{ url_for(he_route + 'index.html?view=' + he_view + '&defaultTheme=' + he_theme + '&hideHeader=' + he_hideHeader) }}" style="width: 100%; height: 100%; border: none; border-radius: {{ he_radius }}; background: transparent; display: block;" frameborder="0" scrolling="no"></iframe>
         </div>
     </div>
 </div>

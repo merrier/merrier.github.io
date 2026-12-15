@@ -1,4 +1,4 @@
-{% if theme.jsonContent.searchLocal and not is_post() %}
+{% if "search" in theme.widgets and theme.jsonContent.searchLocal and not is_post() %}
 	{{ js('js/search.js?rev=@@hash') | safe }}
 {% endif %}
 

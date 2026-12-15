@@ -1,4 +1,5 @@
 (function() {
+    if (!document.getElementById('search-tpl')) return;
     var searchWord = document.getElementById('search-key'),
         searchLocal = document.getElementById('search-local'),
         searchForm = document.getElementById('search-form'),
@@ -64,7 +65,7 @@
     function loadData(success) {
         if (!searchData) {
             var xhr = new XMLHttpRequest();
-            xhr.open('GET', '/content.json', true);
+            xhr.open('GET', searchForm.dataset.index, true);
             xhr.onload = function() {
                 if (this.status >= 200 && this.status < 300) {
                     var res = JSON.parse(this.response || this.responseText);
@@ -97,7 +98,8 @@
             if(searchWord.value == ''){
                 searchHide();
             } else {
-                html = '<div class="tips"><p>没有找到相关结果!</p></div>';
+                searchResult.textContent = searchForm.dataset.empty;
+                return;
             }
         }
         searchResult.innerHTML = html;

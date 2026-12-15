@@ -11,5 +11,5 @@
 {% elif theme.valine.enable and is_post() %}
     {{ partial('_vendor/comments/valine') | safe }}
 {% else %}
-   <p>评论系统未开启，无法评论！</p>
+   <p>{{ __('comments_off') }}</p>
 {% endif %}

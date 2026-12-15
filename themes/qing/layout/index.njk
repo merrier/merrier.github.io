@@ -28,7 +28,7 @@
                     {% set zhi = zhi_arr[year % 12] %}
                     <span class="seal">{{ zhi }}</span>
                     <i class="fa fa-calendar"></i>
-                    <span class="date-meta">{{ date(post.date,"YYYY年MM月DD日") | safe }}</span>
+                    <span class="date-meta">{{ date(post.date,__('full_date')) | safe }}</span>
                 </time>{% endif %}
             </div>
         </div>

@@ -1,5 +1,5 @@
 {% macro tag_link(tag) %}
-    <a href="{{ url_for(tag.path) }}" title="{{ tag.name }}：{{ tag.length }} 篇文章"><span>{{ tag.name }}</span> <span class="tag-count">{{ tag.length }}</span></a>
+    <a href="{{ url_for(tag.path) }}" title="{{ tag.name }} · {{ tag.length }} {{ __('articles') }}"><span>{{ tag.name }}</span> <span class="tag-count">{{ tag.length }}</span></a>
 {% endmacro %}
 {% if site.tags.length %}
   <div class="widget">
@@ -30,7 +30,7 @@
             </div>
             {% if tags.length > limit %}
                 <details class="tag-cloud-more">
-                    <summary><span class="tags-expand">展开其余 {{ tags.length - limit }} 个标签</span><span class="tags-collapse">收起标签</span></summary>
+                    <summary><span class="tags-expand">{{ __('more_tags', tags.length - limit) }}</span><span class="tags-collapse">{{ __('less_tags') }}</span></summary>
                     {% for tag in tags.slice(limit) %}
                         {{ tag_link(tag) }}
                     {% endfor %}

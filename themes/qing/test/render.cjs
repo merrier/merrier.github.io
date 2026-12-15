@@ -9,7 +9,7 @@ const page = name => new JSDOM(read('public/' + name), { url: 'http://localhost:
 const nunjucks = require('nunjucks');
 for (const title of ['作品', '', undefined]) {
     const html = nunjucks.renderString(read('themes/qing/layout/_widget/works.njk'), {
-        theme: { carousel: { title, img: '/cover.png', url: '/works/' } }, url_for: value => value
+        theme: { carousel: { title, img: '/cover.png', url: '/works/' } }, url_for: value => value, __: key => key
     });
     const works = new JSDOM(html).window.document;
     assert.equal(!!works.querySelector('h3'), !!title, 'Works title is optional');

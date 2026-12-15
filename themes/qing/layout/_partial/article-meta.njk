@@ -1,5 +1,5 @@
 <div class="post-meta">
-    {% if not is_category() %}
+    {% if not is_category() and post.categories.length %}
     {% set _showLevel = (theme.whichCategory if theme.whichCategory else post.categories.data.length) %}
     {% set _showLevel = _showLevel if _showLevel <= post.categories.data.length else post.categories.data.length %}
     {% set _showLevel = _showLevel - 1 %}

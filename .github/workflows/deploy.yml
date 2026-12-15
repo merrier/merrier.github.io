@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [dev]
   workflow_dispatch:
+    inputs:
+      check_external:
+        description: Check external URLs in trusted posts before publishing
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,8 +49,14 @@ jobs:
           npx gulp less-task
           npx hexo clean
           npx hexo generate
+          node themes/qing/tools/check-links.cjs ${{ inputs.check_external && '--external' || '' }}
           node themes/qing/tools/images.cjs
           npx gulp
+      - name: Save link report
+        uses: actions/upload-artifact@v4
+        with:
+          name: qing-links
+          path: qing-links.json
       - name: Write deployment information
         if: github.event_name != 'pull_request'
         env:

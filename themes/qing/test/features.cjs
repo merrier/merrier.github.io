@@ -43,7 +43,7 @@ test('external links: preserve content, ignore internal/image/code/non-HTTP link
 });
 
 test('optional site verification and ICP values are escaped and omitted when empty', () => {
-    const context = { theme: {}, config: {}, page: {}, partial: () => '' };
+    const context = { theme: {}, config: {}, page: {}, qing_seo: () => '', moment: () => ({ format: () => "2026" }), __: key => key, partial: () => '' };
     const seo = 'layout/_partial/_head-sections/seo.njk';
     const copyright = 'layout/_partial/copyright.njk';
     assert(!documentOf(render(seo, context)).querySelector('[name="google-site-verification"]'));
@@ -196,4 +196,58 @@ test('pin priorities move posts across pages without duplicates or changing tied
     vm.runInNewContext(read('scripts/reading.js'), { hexo, require });
     const result = await generator.index.call({ theme: { config: { post_pin: true } } }, { posts: { toArray: () => pages.flat() } });
     assert.deepEqual(result.map(p => p.data.posts.map(item => item.id)), [[4, 3], [5, 1], [2]]);
+});
+
+test('article metadata escapes HTML and uses the reading update date', () => {
+    const seo = registration('seo.js', 'helper');
+    const title = 'A "</script><script>bad()</script>';
+    const page = { title, date: new Date('2024-01-01'), path: 'note/index.html', excerpt: '<b>Example</b> &amp; text' };
+    const html = seo.call({
+        page, config: { title: 'Site', author: 'Author' }, theme: {}, is_post: () => true,
+        qing_info: () => ({ updated: Date.UTC(2025, 0, 1), image: '/cover.jpg' }),
+        full_url_for: value => 'https://example.org/blog/' + value, url_for: value => '/blog' + value
+    });
+    const doc = documentOf(html);
+    assert.equal(doc.querySelectorAll('script').length, 1);
+    const data = JSON.parse(doc.querySelector('script').textContent);
+    assert.equal(data.headline, title);
+    assert.equal(data.url, 'https://example.org/blog/note/');
+    assert.equal(data.description, 'Example & text');
+    assert.equal(data.dateModified, '2025-01-01T00:00:00.000Z');
+    assert.equal(doc.querySelector('[property="og:image"]').content, 'https://example.org/blog/cover.jpg');
+    assert.equal(doc.querySelector('[name="twitter:title"]').content, title);
+});
+
+test('asset checks report missing files, deduplicate external probes and distinguish denied access', async t => {
+    const { check } = require('../tools/check-links.cjs');
+    const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'qing-links-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.writeFileSync(path.join(root, 'index.html'), '<link rel="canonical" href="https://site.test/blog/">');
+    fs.writeFileSync(path.join(root, 'a.html'), '<link rel="canonical" href="https://site.test/blog/a.html">' +
+        '<div class="post-body" data-reader=""><a href="./"></a><img src="lost.jpg">' +
+        '<a href="https://out.test/gone"></a><a href="https://out.test/gone#anchor"></a>' +
+        '<img src="https://out.test/blocked"><a href="https://out.test/only-get"></a></div>');
+    const local = await check(root);
+    assert.deepEqual(local.issues.map(i => i.state), ['missing']);
+    const calls = [];
+    const result = await check(root, true, async (url, { method }) => {
+        calls.push(url);
+        return { status: url.endsWith('gone') ? 404 : url.endsWith('blocked') ? 403 : method === 'GET' ? 200 : 405 };
+    });
+    assert.equal(calls.length, 6);
+    assert.deepEqual(result.issues.map(i => i.state).sort(), ['broken', 'broken', 'missing', 'unverified']);
+});
+
+test('configuration diagnostics identify missing options and plugins', () => {
+    const validate = registration('process.js', 'filter');
+    const warnings = [];
+    const site = { config: { title: 'Test', url: 'https://test.org' }, log: { warn: msg => warnings.push(msg) },
+        theme_dir: theme, source_dir: theme, base_dir: '/nonexistent-qing-site', theme: { config: {
+            menu: [], widgets: ['search'], jsonContent: { searchLocal: true }, reader: { fold_lines: 20 },
+            related_limit: 0, avatar: '/missing.png', carousel: {}, reward: {}, disqus: { enable: true }, valine: {}
+        } } };
+    validate.call(site);
+    for (const value of ['avatar', 'disqus.shortname', 'hexo-generator-json-content']) assert(warnings.some(msg => msg.includes(value)));
+    site.theme.config.widgets = ['missing-widget'];
+    assert.throws(() => validate.call(site), /Unknown widget/);
 });

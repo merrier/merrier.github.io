@@ -6,7 +6,7 @@
                 {{ partial('_partial/busuanzi') | safe }}
             </div>
             <div class="col-sm-12">
-                <span>Copyright &copy; {{ theme.since }}
+                <span>Copyright &copy; {{ theme.since or moment().format("YYYY") }}
                 </span> |
                 <span>
                     Powered by <a href="//hexo.io" class="copyright-links" target="_blank" rel="nofollow">Hexo</a>
@@ -16,7 +16,7 @@
                 </span>
                 {% if theme.icp %}
                 | <span>
-                    ICP 证： <a href="https://beian.miit.gov.cn/" class="copyright-links" target="_blank" rel="nofollow noopener">{{ theme.icp | escape }}</a>
+                    {{ __('icp_label') }} <a href="https://beian.miit.gov.cn/" class="copyright-links" target="_blank" rel="nofollow noopener">{{ theme.icp | escape }}</a>
                 </span>
                 {% endif %}
             </div>

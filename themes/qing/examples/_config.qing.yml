@@ -1,0 +1,29 @@
+# 在博客根目录保存为 _config.qing.yml。已有配置时只合并需要的字段。
+avatar: '' # 例如 /images/avatar.jpg
+branding: ''
+menu:
+  - { page: home, url: /, icon: fa-home }
+  - { page: archives, url: /archives/, icon: fa-archive }
+
+carousel:
+  title: ''
+  img: ''
+  url: ''
+
+widgets: [category, archive, tagcloud]
+tagcloud:
+  limit: 12
+# 下面的内容需在 widgets 中加入对应的 social、friends 或 notification 才会展示。
+social:
+  - { name: GitHub, icon: github, href: 'https://github.com/example' }
+links:
+  - Hexo: https://hexo.io/
+notification: ''
+
+reader:
+  fold_lines: 24
+related_limit: 3
+reward:
+  alipay: ''
+  wepay: ''
+  tip: ''

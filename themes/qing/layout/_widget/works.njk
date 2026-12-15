@@ -4,7 +4,7 @@
     <h3 class="title">{{ theme.carousel.title }}</h3>
     {% endif %}
     <a href="{{ theme.carousel.url }}" target="_blank" rel="noopener noreferrer">
-        <img src="{{ url_for(theme.carousel.img) }}" alt="{{ theme.carousel.title or '作品展示' }}" loading="lazy">
+        <img src="{{ url_for(theme.carousel.img) }}" alt="{{ theme.carousel.title or __('works') }}" loading="lazy">
     </a>
 </div>
 {% endif %}
