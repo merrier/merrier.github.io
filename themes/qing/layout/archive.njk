@@ -21,7 +21,7 @@
                             <h3>
                               {{ post.date.format('DD') }}<span>{{ date(post.date, __('month_format')) }}</span>
                             </h3>
-                            <a href="{{ url_for(post.path) | safe }}" title="{{ post.title | safe }}" target="_blank">{{ post.title | safe }}</a>
+                            <a href="{{ url_for(post.path) | safe }}" title="{{ (post.title or __('untitled')) | escape }}" target="_blank">{{ (post.title or __('untitled')) | escape }}</a>
                         </li>
                     {% endif %}
                 {% endfor %}

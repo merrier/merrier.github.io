@@ -17,7 +17,7 @@
     <div class="post-content">
         <div class="post-head home-post-head">
             <h2 class="post-title">
-                <a href="{{ url_for(post.path) | safe }}">{{ post.title | safe }}</a>
+                <a href="{{ url_for(post.path) | safe }}">{{ (post.title or __('untitled')) | escape }}</a>
             </h2>
             <div class="post-meta">
                 {% if theme.post_pin and not page.qing_sort and post.pin > 0 %}<span class="qing-pin">{{ __('pinned') }}</span>{% endif %}

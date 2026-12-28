@@ -6,7 +6,7 @@ hexo.extend.helper.register('qing_seo', function () {
     const { page, config } = this;
     const post = this.is_post();
     const info = post && this.qing_info(page);
-    const title = page.title || config.title;
+    const title = page.title || (post ? this.__('untitled') : config.title);
     const url = this.full_url_for((page.path || '').replace(/(^|\/)index\.html$/, '$1'));
     const source = page.description || page.excerpt;
     const description = (source && load(String(source), null, false).text().replace(/\s+/g, ' ').trim().slice(0, 160))

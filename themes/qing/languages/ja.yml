@@ -82,3 +82,4 @@ full_date: "YYYY年MM月DD日"
 month_format: "MM月"
 age_warning: "公開から%d日が経過したため、情報が古い可能性があります。"
 volume_suffix: " 巻"
+untitled: 無題

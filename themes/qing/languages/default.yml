@@ -82,3 +82,4 @@ full_date: "YYYY-MM-DD"
 month_format: "MMM"
 age_warning: "Published %d days ago. Some information may be outdated."
 volume_suffix: " posts"
+untitled: Untitled

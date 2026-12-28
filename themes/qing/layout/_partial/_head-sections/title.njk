@@ -1,5 +1,5 @@
 <!--Title-->
-{% set page_title = page.title %}
+{% set page_title = page.title or __('untitled') if is_post() else page.title %}
 {% if is_archive() %}
     {% if is_year() or is_month() %}
         {% set page_title = __('archive_b', page.year + (('/' + page.month) if page.month else '')) %}

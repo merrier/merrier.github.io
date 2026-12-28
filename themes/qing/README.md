@@ -1,5 +1,7 @@
 # Hexo Theme Qing (青)
 
+简体中文 · [English](README.en.md) · [下载 v2.0.0](https://github.com/merrier/hexo-theme-qing/releases/tag/v2.0.0)
+
 > 一款以宋版书／文人书斋为视觉方向的 Hexo 主题：纸白、墨字、细线与朱印。
 
 **Qing (青)** 将阅读放在首位，以衬线排版、宽松行距和克制的中国风细节呈现技术文章与生活随笔。保留可配置导航、首页推荐图片、分类、归档、搜索和日历，支持浅色、深色及跟随系统。
@@ -252,6 +254,10 @@ npx gulp
 ## 参与维护
 
 请在 [Issues](https://github.com/merrier/hexo-theme-qing/issues) 提供 Hexo、Node.js、Qing 版本，最小配置和复现步骤。提交模板文案时请同步四份语言文件，调整 LESS 后重新生成 CSS。版本以 [package.json](package.json) 为准，破坏性变更和迁移步骤记录在 [CHANGELOG](CHANGELOG.md)。
+
+## 许可
+
+本主题采用 [MIT 许可](LICENSE)，保留 Snippet 的原始版权声明。
 
 ## 鸣谢
 

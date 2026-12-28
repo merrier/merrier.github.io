@@ -1,12 +1,12 @@
 <p id="process"></p>
 <article class="post">
     <div class="post-head">
-        <h1 id="{{ page.title }}" class="s-title tac">
+        <h1 id="{{ (page.title or __('untitled')) | escape }}" class="s-title tac">
             <span>
                 {% if page.link %}
-                    <a href="{{ url_for(page.link) | safe }}" target="_blank">{{ page.title }}</a>
+                    <a href="{{ url_for(page.link) | safe }}" target="_blank">{{ (page.title or __('untitled')) | escape }}</a>
                 {% else %}
-                    {{ page.title or 'NO Title!' }}
+                    {{ page.title or __('untitled') }}
                 {% endif %}
             </span>
         </h1>
@@ -60,21 +60,21 @@
 {% if related.length %}
 <section class="qing-related">
     <h2>{{ __('related') }}</h2>
-    {% for item in related %}<a href="{{ url_for(item.path) }}">{{ item.title | escape }}</a>{% endfor %}
+    {% for item in related %}<a href="{{ url_for(item.path) }}">{{ (item.title or __('untitled')) | escape }}</a>{% endfor %}
 </section>
 {% endif %}
 <script defer src="{{ url_for('js/reader.js') }}"></script>
 <div class="article-nav prev-next-wrap clearfix">
     {% if page.prev %}
-        <a href="{{ url_for(page.prev.path) | safe }}" class="pre-post btn btn-default" title='{{ page.prev.title | safe }}'>
+        <a href="{{ url_for(page.prev.path) | safe }}" class="pre-post btn btn-default" title='{{ (page.prev.title or __('untitled')) | escape }}'>
             <i class="fa fa-angle-left fa-fw"></i><span class="hidden-lg">{{ __('previous_post') }}</span>
-            <span class="hidden-xs">{{ page.prev.title | safe }}</span>
+            <span class="hidden-xs">{{ (page.prev.title or __('untitled')) | escape }}</span>
         </a>
     {% endif %}
     {% if page.next %}
-        <a href="{{ url_for(page.next.path) | safe }}" class="next-post btn btn-default" title='{{ page.next.title | safe }}'>
+        <a href="{{ url_for(page.next.path) | safe }}" class="next-post btn btn-default" title='{{ (page.next.title or __('untitled')) | escape }}'>
             <span class="hidden-lg">{{ __('next_post') }}</span>
-            <span class="hidden-xs">{{ page.next.title | safe }}</span><i class="fa fa-angle-right fa-fw"></i>
+            <span class="hidden-xs">{{ (page.next.title or __('untitled')) | escape }}</span><i class="fa fa-angle-right fa-fw"></i>
         </a>
     {% endif %}
 </div>

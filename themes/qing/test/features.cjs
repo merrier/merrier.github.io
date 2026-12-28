@@ -251,3 +251,15 @@ test('configuration diagnostics identify missing options and plugins', () => {
     site.theme.config.widgets = ['missing-widget'];
     assert.throws(() => validate.call(site), /Unknown widget/);
 });
+
+test('untitled posts have a readable archive link and matching metadata', () => {
+    const post = { path: 'no-title/', date: new Date('2024-03-01') };
+    const ctx = { page: post, config: { title: 'Site' }, theme: {}, is_post: () => true,
+        __: () => 'Untitled', qing_info: () => null, full_url_for: path => 'https://example.org/' + path,
+        url_for: path => '/' + path, site: { posts: { sort: () => ({ toArray: () => [post] }) } }, date: () => 'Mar' };
+    post.date.year = () => 2024;
+    post.date.format = () => '03';
+    assert.equal(documentOf(render('layout/archive.njk', ctx)).querySelector('a').textContent, 'Untitled');
+    const seo = registration('seo.js', 'helper');
+    assert.equal(documentOf(seo.call(ctx)).querySelector('[property="og:title"]').content, 'Untitled');
+});

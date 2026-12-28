@@ -84,3 +84,4 @@ full_date: "YYYY年MM月DD日"
 month_format: "MM月"
 age_warning: "本文於%d天前發表，內容可能已過時。"
 volume_suffix: " 卷"
+untitled: 無標題
