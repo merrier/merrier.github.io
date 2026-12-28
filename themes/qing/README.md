@@ -1,6 +1,6 @@
 # Hexo Theme Qing (青)
 
-简体中文 · [English](README.en.md) · [下载 v2.0.0](https://github.com/merrier/hexo-theme-qing/releases/tag/v2.0.0)
+简体中文 · [English](README.en.md) · [下载最新发布版](https://github.com/merrier/hexo-theme-qing/releases/latest)
 
 > 一款以宋版书／文人书斋为视觉方向的 Hexo 主题：纸白、墨字、细线与朱印。
 

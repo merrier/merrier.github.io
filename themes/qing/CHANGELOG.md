@@ -2,6 +2,14 @@
 
 版本号以 [package.json](package.json) 为准。主版本用于不兼容的默认值或配置变更，次版本用于兼容的新功能，补丁版本用于修复。这里记录源码版本，发布标签单独管理。
 
+## 2.1.0 · 2026-12-28
+
+- 新增内置百度站点地图生成器。在博客 `_config.yml` 中设置 `baidusitemap: { path: baidusitemap.xml }` 即可启用。已注册同名生成器时沿用原实现。
+- 升级 Bootstrap 至 5.3.9、Font Awesome Free 至 7.3.1，保留旧图标别名，适配手机菜单、分类和归档。同步更新 Highlight.js 至 11.13.0、TagCanvas 至 2.11。
+- 修复日历延迟加载时无法应用主题样式的问题，更新 Gulp 构建依赖和静态资源版本处理。
+
+从 2.0 升级时，如曾指定旧版 CDN，请移除 `bootstrap` 和 `fontAwesome` 覆盖。使用 Gulp 的站点请按 [README](README.md) 更新博客根目录的构建依赖。
+
 ## 2.0.0 · 2026-12-14
 
 ### 从 1.x 升级
