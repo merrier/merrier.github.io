@@ -8,14 +8,16 @@ Qing is a Hexo theme inspired by printed books from the Song dynasty. Warm paper
 
 ## Install
 
-Start in the root of an existing Hexo blog. Qing has been tested with Hexo 7 and the Hexo 8 [theme test site](https://github.com/hexojs/hexo-theme-unit-test). Use Node.js 22.13+ or 24. The theme includes compiled CSS.
+Start in the root of an existing Hexo blog. Qing has been tested with Hexo 7 and the Hexo 8 [theme test site](https://github.com/hexojs/hexo-theme-unit-test). Use Node.js 22.22.2+ or 24.15.0+. The theme includes compiled CSS.
 
 ```sh
-git clone --depth 1 --branch v2.0.0 https://github.com/merrier/hexo-theme-qing.git themes/qing
-npm install hexo-renderer-nunjucks hexo-renderer-less cheerio@1.0.0 hexo-pagination@4.0.0
+git clone --depth 1 https://github.com/merrier/hexo-theme-qing.git themes/qing
+npm install hexo-renderer-nunjucks hexo-renderer-less cheerio@1.2.0 hexo-pagination@4.0.0
 ```
 
-Alternatively, extract the [release ZIP](https://github.com/merrier/hexo-theme-qing/archive/refs/tags/v2.0.0.zip) into `themes/qing` and run the same npm install command. Check that `themes/qing/layout` exists. If you commit theme files with your site, use the ZIP or configure a Git submodule so CI can check out the theme.
+Alternatively, extract the [source ZIP](https://github.com/merrier/hexo-theme-qing/archive/refs/heads/main.zip) into `themes/qing` and run the same npm install command. Check that `themes/qing/layout` exists. If you commit theme files with your site, use the ZIP or configure a Git submodule so CI can check out the theme.
+
+Qing bundles Bootstrap 5.3.9 and Font Awesome Free 7.3.1 with legacy icon aliases. Remove any `bootstrap` or `fontAwesome` overrides pointing to older CDN versions. The theme lockfile uses `compat/domutils` to restore the node guards expected by Cheerio. When installing from a blog root, npm only applies the blog’s own `overrides`.
 
 Edit your blog's existing `_config.yml`. Set `url` to the public site address and `root` to the deployment path.
 
@@ -64,7 +66,7 @@ Place the avatar at `source/images/avatar.jpg` or omit the setting. Set `carouse
 
 Run `node themes/qing/tools/check-links.cjs` after generation to write `qing-links.json`. Pass `--external` only for trusted content to request external URLs. Timeouts and denied requests are reported separately from confirmed missing pages.
 
-For optional WebP optimization, install `sharp@0.34.5` in the blog and run `node themes/qing/tools/images.cjs` after generation. Original files remain available as fallbacks.
+For optional WebP optimization, install `sharp@0.35.6` in the blog and run `node themes/qing/tools/images.cjs` after generation. Original files remain available as fallbacks.
 
 The [GitHub Pages example](examples/github-actions.yml) requires the blog's Gulp setup and dev dependencies listed in the [deployment instructions](README.md#github-pages-自动部署与百度提交). Review the configured branches and secrets before enabling deployment. The publish step replaces the generated branch.
 

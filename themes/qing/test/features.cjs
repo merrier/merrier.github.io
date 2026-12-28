@@ -133,6 +133,27 @@ const sitemap = '<urlset><url><loc>https://example.com/old</loc><lastmod>2020-01
     '<url><loc>https://example.com/new?a=1&amp;b=2</loc><lastmod>2025-01-01</lastmod></url>' +
     '<url><loc>https://example.com/old</loc></url><url><loc>https://other.test/</loc></url>' +
     '<url><loc>http://example.com/wrong-protocol</loc></url><url><loc>invalid</loc></url></urlset>';
+test('Baidu sitemap respects subdirectories, excluded posts and an existing generator', () => {
+    const config = { root: '/blog/', url: 'https://example.com/blog/', baidusitemap: { path: 'baidu.xml' } };
+    let generate;
+    const generator = {
+        get: () => generate,
+        register: (name, callback) => { assert.equal(name, 'baidusitemap'); generate = callback; }
+    };
+    const load = () => vm.runInNewContext(read('scripts/baidu-sitemap.js'), {
+        hexo: { config, extend: { generator } }, URL
+    });
+    load();
+    const first = generate;
+    load();
+    assert.equal(generate, first);
+    const posts = [{ path: 'a&b/', updated: new Date('2026-01-02') }, { baidusitemap: false }];
+    const result = generate.call({ config }, { posts: { sort: () => ({ toArray: () => posts }) } });
+    assert.equal(result.path, 'baidu.xml');
+    assert.match(result.data, /<lastmod>2026-01-02<\/lastmod>/);
+    assert(result.data.includes('<loc>https://example.com/blog/a&amp;b/</loc>'));
+});
+
 test('Baidu sitemap parsing decodes XML, deduplicates, filters site and prioritizes recent URLs', () => {
     assert.deepEqual(sitemapURLs(sitemap, 'https://example.com', 100), ['https://example.com/new?a=1&b=2', 'https://example.com/old']);
     assert.equal(sitemapURLs(sitemap, 'https://example.com', 1).length, 1);
@@ -262,4 +283,30 @@ test('untitled posts have a readable archive link and matching metadata', () => 
     assert.equal(documentOf(render('layout/archive.njk', ctx)).querySelector('a').textContent, 'Untitled');
     const seo = registration('seo.js', 'helper');
     assert.equal(documentOf(seo.call(ctx)).querySelector('[property="og:title"]').content, 'Untitled');
+});
+
+test('calendar styles wait for the iframe head and are added only once', () => {
+    const dom = new JSDOM('<iframe class="he-cal-iframe" data-style="/calendar.css"></iframe>');
+    const doc = dom.window.document;
+    const frame = doc.querySelector('iframe');
+    const inner = frame.contentDocument;
+    const head = inner.head;
+    head.remove();
+    let init;
+    vm.runInNewContext(read('source/js/dark-mode.js'), {
+        window: { matchMedia: () => ({ matches: false, addEventListener() {} }) },
+        localStorage: { getItem: () => null },
+        document: {
+            addEventListener: (_, fn) => { init = fn; },
+            getElementById: id => doc.getElementById(id),
+            querySelectorAll: selector => doc.querySelectorAll(selector),
+            documentElement: doc.documentElement
+        }
+    });
+    init();
+    inner.documentElement.prepend(head);
+    frame.dispatchEvent(new dom.window.Event('load'));
+    frame.dispatchEvent(new dom.window.Event('load'));
+    assert.equal(head.querySelectorAll('link[href="/calendar.css"]').length, 1);
+    dom.window.close();
 });

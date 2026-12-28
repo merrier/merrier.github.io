@@ -2195,11 +2195,48 @@ html.dark-mode {
 body {
   font-size: 15px;
 }
+.hide {
+  display: none !important;
+}
+.container,
+.row {
+  --bs-gutter-x: 30px;
+}
+@media (min-width: 768px) {
+  .main-navigation .navbar-collapse {
+    display: block;
+  }
+}
+p,
+ul,
+ol {
+  margin-bottom: 10px;
+}
+h1,
+h2,
+h3 {
+  margin: 20px 0 10px;
+}
+h4,
+h5,
+h6 {
+  margin: 10px 0;
+}
+h2 {
+  font-size: 30px;
+}
+h3 {
+  font-size: 24px;
+}
+h4 {
+  font-size: 18px;
+}
 ::selection {
   background: var(--accent);
   color: var(--surface);
 }
 a {
+  text-decoration: none;
   text-underline-offset: 0.25em;
 }
 a:focus-visible,
@@ -2740,6 +2777,10 @@ input {
   .main-navigation .menu li a {
     padding: 0 8px;
   }
+  .main-navigation .navbar-header,
+  .main-navigation .menu {
+    display: flow-root;
+  }
   .main-navigation .menu li {
     width: 50%;
     text-align: left;
@@ -2748,8 +2789,9 @@ input {
     float: none;
     width: 100%;
   }
-  .main-navigation .theme-dropdown {
+  .main-navigation .menu li .theme-dropdown {
     position: static;
+    left: 0 !important;
     visibility: visible;
     opacity: 1;
     width: 100% !important;

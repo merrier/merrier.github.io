@@ -2,8 +2,7 @@
     <div class="container">
         <div class="row">
             <div class="col-sm-12">
-                <div class="navbar-header"><button type="button" class="nav-toggle-button collapsed pull-right" aria-controls="main-menu" aria-expanded="false" aria-label="{{ __('menu_label') }}" id="mnav">
-                    <span class="sr-only"></span>
+                <div class="navbar-header"><button type="button" class="nav-toggle-button collapsed float-end" aria-controls="main-menu" aria-expanded="false" aria-label="{{ __('menu_label') }}" id="mnav">
                         <i class="fa fa-bars"></i>
                     </button>
                     <a class="navbar-brand" href="{{ url_for('/') }}">{{ config.title }}</a>
@@ -11,11 +10,11 @@
                 <div class="collapse navbar-collapse" id="main-menu">
                     <ul class="menu">
                         {% for item in theme.menu %}
-                            <li role="presentation" class="text-center">
+                            <li role="presentation" class="text-md-center">
                                 <a href="{{ url_for(item.url) | escape }}"><i class="fa {{ item.icon | safe }}"></i>{{ __(item.page+'') }}</a>
                             </li>
                         {% endfor %}
-                        <li role="presentation" class="text-center theme-menu-container">
+                        <li role="presentation" class="text-md-center theme-menu-container">
                             <a href="javascript:void(0);" id="theme-menu-trigger"><i class="fa fa-desktop" id="theme-menu-icon"></i>{{ __('appearance') }}</a>
                             <ul class="theme-dropdown" style="width: 140px; left: 50%; margin-left: -70px; text-align: center; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
                                 <li><a href="javascript:void(0);" class="theme-option" data-mode="auto"><i class="fa fa-desktop"></i> {{ __('auto_mode') }}</a></li>

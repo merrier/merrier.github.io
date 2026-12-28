@@ -4,14 +4,14 @@
         less = require('gulp-less'),
         rename = require('gulp-rename'),
         minifycss = require('gulp-clean-css'),
-        autoprefixer = require('gulp-autoprefixer'),
+        autoprefixer = require('gulp-autoprefixer').default,
         uglify = require('gulp-uglify'),
-        jshint = require('gulp-jshint'),
-        stylish = require('jshint-stylish'),
+        { Transform } = require('node:stream'),
+        { createHash } = require('node:crypto'),
+        fs = require('node:fs'),
         plumber = require('gulp-plumber'),
         htmlclean = require('gulp-htmlclean'),
-        htmlmin = require('gulp-htmlmin'),
-        rev = require('gulp-rev-append'),
+        { minify } = require('html-minifier-terser'),
         path = require('path'),
         paths = {
             root: './',
@@ -31,12 +31,23 @@
         .pipe(gulp.dest(paths.source + 'css'));
     });
 
-    // 校验JS语法和风格
-    gulp.task('js-task', function() {
-        return gulp.src(paths.source + 'js/*.js')
-        .pipe(jshint())
-        .pipe(jshint.reporter(stylish))
-        .pipe(gulp.dest(paths.source + 'js/'));
+    function transformHTML(update) {
+        return new Transform({
+            objectMode: true,
+            transform(file, encoding, done) {
+                Promise.resolve().then(() => update(file.contents.toString())).then(html => {
+                    file.contents = Buffer.from(html);
+                    done(null, file);
+                }, done);
+            }
+        });
+    }
+
+    // 校验JS语法
+    gulp.task('js-task', async function() {
+        for (const file of fs.globSync(paths.source + 'js/*.js')) {
+            new (require('node:vm').Script)(fs.readFileSync(file, 'utf8'), { filename: file });
+        }
     });
 
     // 监听任务-主题开发模式
@@ -54,7 +65,7 @@
     gulp.task('minify-css', function() {
         return gulp.src('./public/**/*.css')
         .pipe(autoprefixer({
-            browsers: ['last 10 versions', 'Firefox >= 20', 'Opera >= 36', 'ie >= 9', 'Android >= 4.0', ],
+            overrideBrowserslist: ['last 10 versions', 'Firefox >= 20', 'Opera >= 36', 'ie >= 9', 'Android >= 4.0', ],
             cascade: true, //是否美化格式
             remove: false //是否删除不必要的前缀
         }))
@@ -73,20 +84,31 @@
     gulp.task('minify-html', function() {
         return gulp.src('./public/**/*.html')
         .pipe(htmlclean())
-        .pipe(htmlmin({
+        .pipe(transformHTML(html => minify(html, {
              removeComments: true, //清除HTML注释
              collapseWhitespace: true, //压缩HTML
              minifyJS: true, //压缩页面JS
              minifyCSS: true, //压缩页面CSS
              minifyURLs: true
-        }))
+        })))
         .pipe(gulp.dest('./public'));
     });
 
     // 添加版本号
     gulp.task('rev', function() {
+        const hashes = new Map();
         return gulp.src('./public/**/*.html')
-        .pipe(rev())
+        .pipe(transformHTML(html => html.replace(
+            /((?:href|src)=["'])(\/[\w/-]+(?:\.min)?\.(?:css|js))\?rev=[^"']+/g,
+            (match, prefix, url) => {
+                const file = path.join('public', url);
+                if (!hashes.has(url)) {
+                    if (!fs.existsSync(file)) return match;
+                    hashes.set(url, createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16));
+                }
+                return prefix + url + '?rev=' + hashes.get(url);
+            }
+        )))
         .pipe(gulp.dest('./public'));
     });
 

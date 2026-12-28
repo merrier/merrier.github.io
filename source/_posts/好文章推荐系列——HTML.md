@@ -40,6 +40,6 @@ HTML5 中提供的文件API在前端中有着丰富的应用，上传、下载�
 
 在日常项目开发中，图片上传是一个十分常见的场景。在这篇文章中，作者通过简单的代码，解析了图片上传的各个知识点，包括样式自定义、图片校验、图片上传预览、图片上传与上传进度展示和拖拽上传。
 
-### [requestAnimationFrame 知多少？](www.cnblogs.com/onepixel/p/7078617.html)
+### [requestAnimationFrame 知多少？](https://www.cnblogs.com/onepixel/p/7078617.html)
 
 html5 提供了一个专门用于请求动画的 API，即 requestAnimationFrame（rAF），顾名思义就是 “请求动画帧”。这篇文章就是带你深入理解 rAF 背后的原理。

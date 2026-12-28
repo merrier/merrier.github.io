@@ -33,9 +33,6 @@ hexo.extend.helper.register('getCategoriesArgs', function(theme) {
     return {
         showcount: theme.cate_config.show_count,
         depth: -1,
-        transform: function(name){
-            return '<i class="fa" aria-hidden="true">'+name+'</i>';
-        },
         show_current: theme.cate_config.show_current
     };
 });
@@ -45,10 +42,7 @@ hexo.extend.helper.register('getArchivesArgs', function(theme) {
         show_count: theme.arch_config.show_count,
         type: theme.arch_config.type,
         order: theme.arch_config.order,
-        format: theme.arch_config.format,
-        transform: function (name) {
-            return '<i class="fa" aria-hidden="true">'+ name + '</i>';
-        }
+        format: theme.arch_config.format
     };
 });
 

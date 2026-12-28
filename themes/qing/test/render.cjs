@@ -35,13 +35,14 @@ assert(article.querySelector('.mobile-toc summary') && article.querySelector('.m
 assert(!doc.querySelector('meta[name=viewport]').content.includes('user-scalable=no'), 'Readers can zoom');
 home.window.eval(read('themes/qing/source/js/app.js'));
 doc.dispatchEvent(new home.window.Event('DOMContentLoaded'));
+assert(!doc.querySelector('.category-list-link .fa, .archive-list-link .fa'), 'List labels must not use fixed-width icon fonts');
 const menu = doc.querySelector('#mnav');
 menu.click();
 assert.equal(menu.getAttribute('aria-expanded'), 'true');
-assert(doc.querySelector('#main-menu').classList.contains('in'));
+assert(doc.querySelector('#main-menu').classList.contains('show'));
 menu.click();
 assert.equal(menu.getAttribute('aria-expanded'), 'false');
-assert(!doc.querySelector('#main-menu').classList.contains('in'));
+assert(!doc.querySelector('#main-menu').classList.contains('show'));
 assert(!read('public/css/style.css').includes('invert(1)'), 'Dark mode does not invert images');
 assert(read('public/css/style.css').includes('grid-column: 1 / -1'), 'LESS preserves Grid track syntax');
 home.window.close();

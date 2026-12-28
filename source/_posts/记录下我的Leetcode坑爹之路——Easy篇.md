@@ -13,7 +13,7 @@ date: 2017-03-17 15:33:45
 ---
 
 这篇文章主要记录了我在刷 Leetcode 的过程中的思路以及对答案的理解；但由于我是拿 JS 刷的，所以绝大部分题目的答案对于我来说都会理解起来有困难，所以对答案的理解可能会有一些偏差，请谅解；
-本文并不会列出题目的 JS 答案，JS 实现在我的另一篇文章：[Leetcode 的 JS 实现——Easy 篇](/daizhengli/123.html)中；截止到 2017 年 3 月 31 日，我基本上刷完了 Leetcode 的 Easy 部分，如果有可能的话，我会继续将 Leetcode 上的剩余题目刷完，所以可能又会有 Medium 篇、Hard 篇……
+本文并不会列出题目的 JS 答案，JS 实现在我的另一篇文章：[Leetcode 的 JS 实现——Easy 篇](/20170331/js-implementation-of-leetcode-easy-part1.html)中；截止到 2017 年 3 月 31 日，我基本上刷完了 Leetcode 的 Easy 部分，如果有可能的话，我会继续将 Leetcode 上的剩余题目刷完，所以可能又会有 Medium 篇、Hard 篇……
 
 ## 2017-3-16
 
@@ -109,7 +109,7 @@ date: 2017-03-17 15:33:45
 
 ### [371-Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/#/description)
 
-题目最容易读懂，但是基本上一点思路都没有，想到用计算机理解的那样去做，也就是位操作，但是具体怎么做就不知道了；应该是计算机基础没学好，否则应该很容易想出来吧（关于位操作的更多总结，可以查看我的另一篇文章：[一些位操作的技巧](https://merrier.wang/archives/287)）
+题目最容易读懂，但是基本上一点思路都没有，想到用计算机理解的那样去做，也就是位操作，但是具体怎么做就不知道了；应该是计算机基础没学好，否则应该很容易想出来吧（关于位操作的更多总结，可以查看我的另一篇文章：[一些位操作的技巧](/20170321/some-bit-manipulation-techniques.html)）
 
 ## 2017-3-22
 
@@ -610,7 +610,7 @@ var missingNumber = function(nums) {
 
 ### [234-Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/#/description)
 
-我的想法：因为题目中的链表是单向的，所以我感觉可以先将链表遍历一遍，然后将值推进栈中在进行二分查找，不过这样复杂度可能会有点高 理想答案：果然不能按照我的思路，可以通过两个指针（slow和fast）对链表进行遍历，fast跑到链表结尾时slow正好走到中间，然后开始反转，比较前一半和后一半是否形成回文，可见下图 ![](/images/hexo_post_141-300x125.png)
+我的想法：因为题目中的链表是单向的，所以我感觉可以先将链表遍历一遍，然后将值推进栈中在进行二分查找，不过这样复杂度可能会有点高 理想答案：果然不能按照我的思路，可以通过两个指针（slow和fast）对链表进行遍历，fast跑到链表结尾时slow正好走到中间，然后开始反转，比较前一半和后一半是否形成回文，可见下图 ![](/images/hexo_post_141.png)
 
 ### [1.Two Sum](https://leetcode.com/problems/two-sum/#/description)
 
@@ -622,7 +622,7 @@ var missingNumber = function(nums) {
 
 ### [225-Implement Stack using Queues](https://leetcode.com/problems/implement-stack-using-queues/#/description)
 
-我的想法：看到这个题目我就笑了，用队列实现栈，在js里这两个都不存在，所以只能先定义好队列，再通过数组的一些方法实现栈（想想就好蠢） 理想答案：参考我的另一篇文章[JS实现复杂数据结构](/daizhengli/sff)
+我的想法：看到这个题目我就笑了，用队列实现栈，在js里这两个都不存在，所以只能先定义好队列，再通过数组的一些方法实现栈（想想就好蠢） 理想答案：参考我的另一篇文章[JS实现复杂数据结构](/20170326/complex-data-structure-implemented-by-js.html)
 
 ### [88.Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/#/description)
 
@@ -656,7 +656,7 @@ var missingNumber = function(nums) {
 
 ### [400-Nth Digit](https://leetcode.com/problems/nth-digit/#/description)
 
-我的想法：我觉得应该先确定大致范围，就是在哪个数字中，然后再判断具体是这个数字的第几位；难点在于确定其大致范围 理想答案：比我的思路更进一步，其实可以分成三步：首先确定这个数字有几位，然后确定这个数字是多少，最后确定需要返回这个数字的第几位 ![](/images/hexo_post_142-300x97.png)
+我的想法：我觉得应该先确定大致范围，就是在哪个数字中，然后再判断具体是这个数字的第几位；难点在于确定其大致范围 理想答案：比我的思路更进一步，其实可以分成三步：首先确定这个数字有几位，然后确定这个数字是多少，最后确定需要返回这个数字的第几位 ![](/images/hexo_post_142.png)
 
 ### [475\. Heaters](https://leetcode.com/problems/heaters/#/description)**
 
@@ -706,7 +706,7 @@ var missingNumber = function(nums) {
 
 ### [168-Excel Sheet Column Title](https://leetcode.com/problems/excel-sheet-column-title/#/description)
 
-我的想法：很容易发现的规律是基本上26个一循环，就像进制转换一样，所以可能需要递归 理想答案：为了能够使余数和索引值相匹配（0-25），所以需要用(n-1)来进行取余和除法运算，具体思路可见下图 ![](/images/hexo_post_143-300x127.png)
+我的想法：很容易发现的规律是基本上26个一循环，就像进制转换一样，所以可能需要递归 理想答案：为了能够使余数和索引值相匹配（0-25），所以需要用(n-1)来进行取余和除法运算，具体思路可见下图 ![](/images/hexo_post_143.png)
 
 ### [278-First Bad Version](https://leetcode.com/problems/first-bad-version/#/description)
 

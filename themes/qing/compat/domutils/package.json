@@ -1,0 +1,9 @@
+{
+  "name": "qing-domutils-compat",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "domutils-next": "npm:domutils@4.1.2",
+    "domhandler": "^5.0.3"
+  }
+}

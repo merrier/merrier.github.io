@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function styleCalendar(iframe) {
         var doc = iframe.contentDocument;
-        if (!doc || doc.getElementById('qing-calendar-style')) return;
+        if (!doc || !doc.head || doc.getElementById('qing-calendar-style')) return;
         var link = doc.createElement('link');
         link.id = 'qing-calendar-style';
         link.rel = 'stylesheet';

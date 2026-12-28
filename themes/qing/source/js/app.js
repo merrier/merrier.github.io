@@ -26,13 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     //手机菜单导航
     $mnav.onclick = function(){
-        this.setAttribute('aria-expanded', !$mainMenu.classList.contains('in'));
-        var navOpen = $mainMenu.getAttribute("class");
-        if(navOpen.indexOf("in") != '-1'){
-            $mainMenu.setAttribute("class","collapse navbar-collapse");
-        } else {
-            $mainMenu.setAttribute("class","collapse navbar-collapse in");
-        }
+        this.setAttribute('aria-expanded', $mainMenu.classList.toggle('show'));
     };
 
     //获取滚动高度

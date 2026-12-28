@@ -3,7 +3,7 @@
 {% endif %}
 
 {% if theme.tagcloud.tag3d %}
-    {{ js('assets/tagcanvas.min.js?rev=2.9') | safe }}
+    {{ js('assets/tagcanvas.min.js?rev=2.11') | safe }}
     <script>
         var tagOption = {
             textColour: '{{ theme.tagcloud.textColour }}', // 字体颜色
@@ -126,4 +126,4 @@
 {{ js('js/app.js?rev=@@hash') | safe }}
 
 <!-- medium-zoom -->
-<script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.2/dist/medium-zoom.min.js"></script>

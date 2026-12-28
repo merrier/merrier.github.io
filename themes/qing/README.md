@@ -29,16 +29,18 @@
 - **标签数量与折叠**：平面标签云显示文章数，按数量降序排列；默认展示 12 个，其余可展开、收起。原有 3D 标签云仍可通过配置开启。
 - **中国风日历**：可选 `hexo-he-calendar` 周视图，配色与主题同步。
 - **真实深色配色**：使用墨色背景、暖灰文字与朱砂强调，不反转图片颜色。
-- **Nunjucks + Less + Gulp 4**：保留 Hexo 静态构建与 GitHub Pages 部署方式。
+- **Nunjucks + Less + Gulp 5**：保留 Hexo 静态构建与 GitHub Pages 部署方式。
 
 ## 快速开始
 
-以现有 Hexo 7 博客为例，使用 Node.js 22.13+ 或 24。以下命令都在**博客根目录**执行。主题附带编译好的 CSS，首次预览可以跳过 Gulp。
+以现有 Hexo 8 博客为例，使用 Node.js 22.22.2+ 或 24.15.0+。以下命令都在**博客根目录**执行。主题附带编译好的 CSS，首次预览可以跳过 Gulp。
 
 ```bash
 git clone https://github.com/merrier/hexo-theme-qing.git themes/qing
-npm install hexo-renderer-nunjucks hexo-renderer-less cheerio@1.0.0 hexo-pagination@4.0.0
+npm install hexo-renderer-nunjucks hexo-renderer-less cheerio@1.2.0 hexo-pagination@4.0.0
 ```
+
+主题自带 Bootstrap 5.3.9 和 Font Awesome Free 7.3.1，并兼容旧版图标名称。如果曾设置 `bootstrap` 或 `fontAwesome` 指向旧版 CDN，请删除这两项覆盖。主题仓库的 `npm ci` 使用 `compat/domutils` 为 Cheerio 补齐旧版节点判断接口。独立博客从根目录安装依赖时，npm 只读取博客自己的 `overrides`。
 
 在博客的 `_config.yml` 中修改已有字段。请用自己的正式站点地址，部署在子目录时同步设置 `root`。
 
@@ -97,7 +99,7 @@ tagcloud:
 | 本地全文搜索 | `npm i hexo-generator-json-content` | 侧栏加入 `search`，确认生成的 `content.json` 包含文章标题、路径与正文文本 |
 | 周历 | `npm i hexo-he-calendar` | 侧栏加入 `he-calendar`，使 `he_calendar.route` 和实际输出目录一致 |
 | RSS | `npm i hexo-generator-feed` | 设置 `rss: /atom.xml` 并确认文件已生成 |
-| 图片优化 | `npm i -D sharp@0.34.5` | 生成后执行 `node themes/qing/tools/images.cjs` |
+| 图片优化 | `npm i -D sharp@0.35.6` | 生成后执行 `node themes/qing/tools/images.cjs` |
 
 ### 文章设置
 
@@ -142,7 +144,7 @@ reader:
 - 更新时间优先用文章头部的 `updated`，其次取文件最近一次 Git 提交，无历史时用发布日期。完整历史需要 checkout 设置 `fetch-depth: 0`。开启 `post_sort` 与 `show_updated` 可按最近更新浏览。
 - 阅读时间按每分钟约 400 字估算，排除代码块，英文与数字按连续词计。页脚统计发布篇数、总字数与从第一篇文章算起的天数，随构建刷新。
 - 目录随阅读位置高亮。上次阅读位置仅保存在当前浏览器，点击提示后恢复，带章节锚点时优先定位章节。复制按钮需 HTTPS 或本机预览。长代码折叠后仍可复制全文。
-- 正文图片默认懒加载。博客根目录安装 `sharp@0.34.5`，生成后运行 `node themes/qing/tools/images.cjs`，对根路径引用的本地 JPG 和 PNG 生成更小的 WebP 副本。保留原图供失败时回退，外部地址、已有响应式图片和动图不转换。GitHub Actions 示例已包含此步骤。
+- 正文图片默认懒加载。博客根目录安装 `sharp@0.35.6`，生成后运行 `node themes/qing/tools/images.cjs`，对根路径引用的本地 JPG 和 PNG 生成更小的 WebP 副本。保留原图供失败时回退，外部地址、已有响应式图片和动图不转换。GitHub Actions 示例已包含此步骤。
 
 ## Valine 评论
 
@@ -189,10 +191,10 @@ node themes/qing/tools/check-links.cjs --external
 
 ## GitHub Pages 自动部署与百度提交
 
-安装构建及测试依赖，提交博客根目录的锁文件。示例工作流使用 Node.js 22 和 npm 11.12.1。
+安装构建及测试依赖，提交博客根目录的锁文件。示例工作流使用 Node.js 24 和 npm 12.2.3。
 
 ```bash
-npm install --save-dev sharp@0.34.5 gulp@4 gulp-less@4 gulp-rename@1 gulp-clean-css@4 gulp-autoprefixer@3 gulp-uglify@2 gulp-jshint@2 jshint@2 jshint-stylish@2 gulp-plumber@1 gulp-htmlclean@2 gulp-htmlmin@3 gulp-rev-append@0.1 jsdom@29.0.2 nunjucks@3.2.4
+npm install --save-dev sharp@0.35.6 gulp@5 gulp-less@5 gulp-rename@2 gulp-clean-css@4 gulp-autoprefixer@10 gulp-uglify@3 gulp-plumber@1 gulp-htmlclean@2 html-minifier-terser@8 jsdom@31.3.0 nunjucks@3.2.5
 ```
 
 在博客根目录的 `gulpfile.js` 中加载任务。已有 Gulp 任务时按需合并。
@@ -214,7 +216,7 @@ require('./themes/qing/gulpfile');
 
 ### 从 sitemap 自动提交百度链接
 
-博客需安装 `hexo-generator-baidu-sitemap` 并生成 `public/baidusitemap.xml`。在百度搜索资源平台获取普通收录的完整 API 提交地址，将其保存为仓库 Secret **`BAIDU_PUSH_API`**（含 `site`、`token` 参数），不要写入主题配置或前端文件。以平台提供的地址为准；[百度接口说明](https://ziyuan.baidu.com/wiki/3019)中的普通收录地址为 `http://data.zz.baidu.com/urls?site=...&token=...`。
+在博客 `_config.yml` 中设置 `baidusitemap: { path: baidusitemap.xml }`，Qing 会生成 `public/baidusitemap.xml`，无需额外安装插件。在百度搜索资源平台获取普通收录的完整 API 提交地址，将其保存为仓库 Secret **`BAIDU_PUSH_API`**（含 `site`、`token` 参数），不要写入主题配置或前端文件。以平台提供的地址为准；[百度接口说明](https://ziyuan.baidu.com/wiki/3019)中的普通收录地址为 `http://data.zz.baidu.com/urls?site=...&token=...`。
 
 发布分支推送成功后，工作流运行 `tools/submit-baidu.cjs`：从 sitemap 提取本站链接、去重、优先选择最近修改的页面，通过 API 提交。默认最多 100 条，可用仓库变量 `BAIDU_LIMIT` 调整。未配置 Secret 时明确跳过；请求失败、部分拒绝或配额不足不会被记为成功。提交被接受不等于页面已收录。
 

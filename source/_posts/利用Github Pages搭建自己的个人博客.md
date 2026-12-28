@@ -32,7 +32,7 @@ date: 2017-07-04 12:03:49
 
 然后点击上面的 Settings 按钮，向下找到 Github Pages 模块：
 
-<div align='center'><img src='images/hexo_post_244.png' alt='' width='400'/></div>
+<div align='center'><img src='/images/hexo_post_244.png' alt='' width='400'/></div>
 
 然后在这里你可以选择一个主题（点击 Change theme 按钮，然后你就可以跳转到选择主题的页面），这些主题都是 github 给你免费提供的，我选择的是下面这款蓝色的主题，效果就是文章开头截图那样的：
 

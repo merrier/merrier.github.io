@@ -29,15 +29,15 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - name: Use the lockfile npm version
-        run: npm install --global npm@11.12.1
+        run: npm install --global npm@12.2.3
       - name: Install dependencies
         run: npm ci
       - name: Check theme scripts and behavior
@@ -55,7 +55,7 @@ jobs:
           node themes/qing/tools/images.cjs
           npx gulp
       - name: Save link report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qing-links
           path: qing-links.json
