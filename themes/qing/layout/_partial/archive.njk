@@ -10,7 +10,7 @@
         {% if post.img %}
             <div class="post-media">
 <a href="{{ url_for(post.path) }}" tabindex="-1" aria-hidden="true">
-                    <img src="{{ url_for(post.img) }}" alt="" loading="lazy" width="220" height="160">
+                    <img src="{{ url_for(post.img) }}" alt="" loading="lazy" width="220" height="160"{% if post.img_fit == 'contain' %} style="object-fit: contain"{% endif %}>
                 </a>
             </div>
         {% endif %}
